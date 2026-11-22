@@ -14,7 +14,7 @@
   <a href="#"><img src="docs/images/badge-copilot-cli-ready.svg" alt="Copilot CLI Ready" /></a>
   <a href="#"><img src="docs/images/badge-models.svg" alt="20+ Models" /></a>
   <a href="#"><img src="docs/images/badge-agents.svg" alt="8 Agents" /></a>
-  <a href="#"><img src="docs/images/badge-skills.svg" alt="112 Skills" /></a>
+  <a href="#"><img src="docs/images/badge-skills.svg" alt="115 Skills" /></a>
   <a href="https://skills.sh/drvoss/everything-copilot-cli"><img src="https://skills.sh/b/drvoss/everything-copilot-cli" alt="skills.sh installs" /></a>
   <a href="#multi-ai-orchestration-"><img src="docs/images/badge-multi-ai.svg" alt="Multi-AI Orchestrator" /></a>
 </p>
@@ -198,7 +198,7 @@ claude plugin install everything-copilot-cli@everything-copilot-cli
 
 We checked this on Claude Code 2.1.311 (Windows 11): all 109 skills (the count at the time) install and run, both with a slash command such as `/everything-copilot-cli:stack-detector` and when Claude picks a skill on its own. Plugin skill names carry the plugin prefix, so installing `copilot-native-workflows` next to the full collection does not clash in Claude Code.
 
-Which plugin to install: the full collection (`everything-copilot-cli`, 112 skills) or the focused bundle (`copilot-native-workflows`, 9 skills). If you install both, Claude picked the full collection's copy of a same-named skill when we let it choose. To update, run `claude plugin update everything-copilot-cli@everything-copilot-cli` and restart Claude Code; both plugins are at version 0.1.1.
+Which plugin to install: the full collection (`everything-copilot-cli`, 115 skills) or the focused bundle (`copilot-native-workflows`, 9 skills). If you install both, Claude picked the full collection's copy of a same-named skill when we let it choose. To update, run `claude plugin update everything-copilot-cli@everything-copilot-cli` and restart Claude Code; both plugins are at version 0.1.1.
 
 Two things to know:
 
@@ -230,7 +230,7 @@ Whether plugin skills show up in the `/` slash list is not verified; ask for the
 
 A marketplace registration is pinned to the commit it was added at, and `marketplace update` only refreshes the index time. To pick up a newer commit, run `cursor-agent plugin marketplace remove everything-copilot-cli`, then `marketplace add drvoss/everything-copilot-cli` again without `--git-ref`.
 
-Which plugin to install: the marketplace lists the full collection (112 skills) and the focused bundle `copilot-native-workflows` (9 skills). Install one of them.
+Which plugin to install: the marketplace lists the full collection (115 skills) and the focused bundle `copilot-native-workflows` (9 skills). Install one of them.
 
 Good to know:
 
@@ -270,12 +270,12 @@ everything-copilot-cli/
 │   ├── doc-updater.md
 │   └── refactor-cleaner.md
 │
-├── skills/                        # Reusable workflow skills (112 total)
+├── skills/                        # Reusable workflow skills (115 total)
 │   ├── copilot-exclusive/         #   ★ Copilot-only skills (26)
-│   ├── development/               #   Dev skills (27)
+│   ├── development/               #   Dev skills (28)
 │   ├── documentation/             #   Doc skills (6)
-│   ├── security/                  #   Security skills (12)
-│   ├── testing/                   #   Test skills (6)
+│   ├── security/                  #   Security skills (13)
+│   ├── testing/                   #   Test skills (7)
 │   ├── workflow/                  #   Workflow skills (27)
 │   ├── product/                   #   Product skills (5)
 │   └── content/                   #   Content & GEO skills (3)
@@ -333,7 +333,7 @@ Pre-configured agent definitions — each with a specific role, system prompt, a
 | **doc-updater** | Keeps documentation in sync with code changes |
 | **refactor-cleaner** | Identifies and executes safe refactoring opportunities |
 
-### Skills (112 Total · 8 Categories)
+### Skills (115 Total · 8 Categories)
 
 Reusable, composable workflows organized by category. All follow the [agentskills.io](https://agentskills.io) spec.
 
@@ -374,7 +374,7 @@ Skills that leverage capabilities unique to GitHub Copilot CLI:
 </details>
 
 <details>
-<summary><strong>Development Skills (27)</strong></summary>
+<summary><strong>Development Skills (28)</strong></summary>
 
 | Skill | Description |
 |-------|-------------|
@@ -401,6 +401,7 @@ Skills that leverage capabilities unique to GitHub Copilot CLI:
 | `deprecation-and-migration` | Safely remove old APIs and migrate to new patterns with a 3-phase process |
 | `skill-creator` | Describe a workflow → get a SKILL.md scaffolded in minutes |
 | `systematic-debugging` | 4-phase root cause analysis (reproduce → isolate → hypothesize → verify) before fixing |
+| `terraform-safe-workflow` | Change Terraform/OpenTofu safely: validate, review a saved plan, apply only that plan, confirm an empty re-plan, recover with moved/import |
 | `zoom-out` | Step one abstraction level up from a local code detail, map owners and callers, and restate the system in project vocabulary |
 
 **Combo Skills** (activate when two technologies are used together):
@@ -428,13 +429,14 @@ Skills that leverage capabilities unique to GitHub Copilot CLI:
 </details>
 
 <details>
-<summary><strong>Security Skills (12)</strong></summary>
+<summary><strong>Security Skills (13)</strong></summary>
 
 | Skill | Description |
 |-------|-------------|
 | `agent-owasp-check` | Audit an AI agent system against the OWASP Agentic Security Initiative Top 10 |
 | `agent-governance` | Add policy controls, approval gates, trust scoring, and append-only audit trails to agent systems |
 | `agent-supply-chain` | Verify integrity manifests, detect tampering, and enforce promotion gates for agent plugins and MCP bundles |
+| `container-hardening` | Harden Dockerfiles and OCI images: digest-pinned base, multi-stage build, non-root user, no secrets in layers, image scan, least-privilege smoke run |
 | `evaluate-repository` | 7-dimension scorecard (1–10) with remediation plan |
 | `gha-security-review` | Review GitHub Actions workflows for exploitable CI/CD attack paths such as pwn requests, expression injection, and credential escalation |
 | `security-scan` | OWASP Top 10 + dependency audit |
@@ -496,10 +498,11 @@ Skills that leverage capabilities unique to GitHub Copilot CLI:
 </details>
 
 <details>
-<summary><strong>Testing Skills (6)</strong></summary>
+<summary><strong>Testing Skills (7)</strong></summary>
 
 | Skill | Description |
 |-------|-------------|
+| `fuzz-testing` | Coverage-guided fuzzing for parsers and decoders with the native fuzzer, bounded CI runs, and minimized crash regression tests |
 | `test-coverage` | Identify gaps and write targeted tests |
 | `e2e-testing` | E2E test scaffolding for critical paths |
 | `eval-harness` | Build LLM pipeline evaluation suites with SQL-tracked test cases |

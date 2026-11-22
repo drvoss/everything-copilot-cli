@@ -161,6 +161,7 @@ Review agent output exactly as you would review a code submission from a new con
 | **Missing edge cases** | AI often generates the happy path only; check null, empty, concurrent, and boundary conditions |
 | **Scope creep** | AI may change code beyond what was asked — diff carefully |
 | **Test quality** | AI-written tests often assert the implementation, not the behavior; verify they would actually catch regressions |
+| **Weakened checks** | A change that deletes or skips tests, loosens a limit or threshold, or edits the files that run its own checks (CI workflow, test runner, lint or coverage config) can pass by grading itself — list those edits first and review them before the rest of the diff |
 | **Security assumptions** | AI may apply patterns from its training data that are outdated or contextually wrong |
 
 ### Quality Gate Before Merging AI Output

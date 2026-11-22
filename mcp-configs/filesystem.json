@@ -7,7 +7,7 @@
       "args": [
         "-y",
         "@modelcontextprotocol/server-filesystem",
-        "${workspaceFolder}"
+        "/absolute/path/to/workspace"
       ],
       "tools": ["*"],
       "env": {}
@@ -28,7 +28,7 @@
   ],
 
   "configuration_notes": [
-    "Replace ${workspaceFolder} with the actual directory path you want to expose",
+    "Replace /absolute/path/to/workspace with the actual directory you want to expose. Copilot CLI does not expand VS Code variables such as ${workspaceFolder}, so the path must be literal",
     "You can pass multiple directory paths as additional args to allow access to several locations",
     "The server restricts access to only the specified directories for security",
     "Copilot CLI already has built-in file tools (view, edit, create, grep, glob) — use this MCP server only if you need additional filesystem capabilities"

@@ -119,6 +119,11 @@ grep -rni "password\s*=\|secret\s*=\|api_key\s*=" src/ --include="*.ts" | grep -
 grep -rn "console\.log\|logger\.\(info\|debug\)" src/ --include="*.ts" | grep -i "password\|token\|secret\|credit"
 ```
 
+A grep hit is a lead, not a finding. If the project already runs a dataflow analyzer such as
+CodeQL or Semgrep, check whether it reports the same input reaching the same query, command, or
+template; report a confirmed path with its input and sink, and label an unconfirmed hit as
+unconfirmed rather than safe.
+
 ### 3. Secret Detection
 
 ```powershell

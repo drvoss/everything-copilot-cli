@@ -179,6 +179,18 @@ validation rather than pre-execution declarative filtering.
   `! Invalid hook configuration in FILE: REASON` when repository hooks load at startup or after
   `/cd`. Check for that line before assuming a hook silently stopped firing.
 
+### Hook behavior and help updates in CLI v1.0.115–v1.0.117 (changelog checked 2026-11-27)
+
+- **`disableAllHooks` does not stop managed policy hooks.** CLI 1.0.115 corrected its help text: set
+  in the primary repository's settings, it turns off user, primary-repository, and plugin hooks,
+  while managed policy hooks keep running; set in an additional trusted repository, it turns off
+  only that repository's hooks. Turning it on does not prove that a policy hook is what blocks a tool.
+- **PowerShell hooks keep native exit codes on Windows** (v1.0.117). When a PowerShell hook's
+  native program exits with code 2, the CLI now reads it as a warning or denial instead of a hook
+  failure. Re-test Windows guards that were written against the old behavior.
+- **Claude Code hooks with an empty matcher run for every matching event** (v1.0.115) and no
+  longer stop the other repository hooks and settings from loading.
+
 ### Direct hook mapping (Claude Code → Copilot CLI)
 
 | Claude Code hook | Copilot CLI native hook | Notes |
@@ -359,8 +371,8 @@ jobs:
   lint-and-test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: '20'
           cache: 'npm'
@@ -409,10 +421,10 @@ jobs:
   security-review:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Run Security Scan
         run: npm run security:scan > security-results.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: security-results
           path: security-results.txt
@@ -420,10 +432,10 @@ jobs:
   quality-review:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Run Quality Analysis
         run: npm run quality:check > quality-results.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: quality-results
           path: quality-results.txt
@@ -432,7 +444,7 @@ jobs:
     needs: [security-review, quality-review]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
       - name: Post Aggregated Review
         run: |
           echo "## Automated Review Results" >> review.md

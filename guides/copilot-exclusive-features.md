@@ -217,25 +217,34 @@ the reference table.
 |-------|----------|------|----------|
 | `claude-opus-5.5` | Anthropic | Premium | High-capability complex tasks, architecture, deep review |
 | `claude-sonnet-5.5` | Anthropic | Standard | General-purpose coding (CLI default) |
+| `gpt-6.2-sol` | OpenAI | Standard | Strong general reasoning (opt-in) |
+| `gpt-6.2-astra` | OpenAI | Standard | General-purpose alternative (opt-in) |
 | `gpt-6.1-sol` | OpenAI | Standard | Strong general reasoning (opt-in) |
 | `gpt-6.1-terra` | OpenAI | Standard | Recommended alternative (opt-in) |
 | `gpt-6-astra` | OpenAI | Standard | General-purpose alternative (opt-in) |
 | `gpt-5.3-codex` | OpenAI | Standard | Code-focused tasks |
+| `gemini-4-hydrogen` | Google | Standard | Gemini with extra-high reasoning support |
 | `gpt-6-luna` | OpenAI | Fast/Cheap | Fast general tasks (opt-in) |
 | `claude-haiku-5.5` | Anthropic | Fast/Cheap | Fast, lightweight operations |
 | `claude-haiku-4.5` | Anthropic | Fast/Cheap | Exploration, simple edits |
 | `gemini-3.8-flash` | Google | Fast/Cheap | Fast Google Gemini responses |
 
 This catalog mirrors the **Supported models** table in the official Copilot CLI command reference
-(checked 2026-11-04), which highlights ten models with published IDs. GitHub's per-client model
-table lists about 25 models as available in Copilot CLI — including xAI Grok and Kimi models —
-so `/model` usually shows more than this catalog; take the exact ID from `/model` for those.
+(checked 2026-11-27) for IDs that the shipped CLI also lists in `copilot help config` (1.0.117).
+The reference table still shows `gpt-5.4` and `gemini-3.7-flash`, which retired on 2026-10-19,
+so they are left out here. CLI 1.0.115 added `gemini-4-hydrogen` to the model picker, and the
+1.0.117 list includes it.
+GitHub's per-client model table lists about 30 models as available in Copilot CLI — including
+Claude Fable, Gemini 4, MAI Code, xAI Grok, and Kimi models — so `/model` usually shows more than
+this catalog; take the exact ID from `/model` for those.
 "Opt-in" means the model is recommended but is not the automatic default.
 Pass `--model auto` (or choose Auto in `/model`) to let Copilot pick a model. Availability still
 varies by plan, region, and organization policy, and GitHub retires models on a published
 schedule — for example, `gpt-5-mini` and `gpt-5.4` retired on 2026-10-19 and
-`claude-sonnet-4.6` / `claude-opus-4.6` on 2026-09-01. Re-check `/model` before pinning an ID
-in an agent file or automation. A custom agent whose `model` cannot be honored **silently falls
+`claude-sonnet-4.6` / `claude-opus-4.6` on 2026-09-01. A retired ID can linger in shipped model
+lists (the 1.0.117 `copilot help config` list still shows `claude-sonnet-4.6`), so check the
+published retirement schedule as well as `/model` before pinning an ID in an agent file or
+automation. A custom agent whose `model` cannot be honored **silently falls
 back to the session model** instead of failing, so a retired pin does not raise an error —
 use the `models:` priority list (or `modelPolicy: "required"` when a fallback is unacceptable).
 An explicit `--model` on the command line also takes precedence over a custom agent's `model`
@@ -484,6 +493,19 @@ Behaviors worth knowing before you rely on it:
 - **Host loopback access is on by default** (`allowLocalNetwork`, v1.0.100), so commands can reach
   `localhost`. Since v1.0.106 that switch covers loopback only: private-network destinations follow
   the outbound network setting and host allow/block rules.
+- **The `env` setting adds variables to the processes Copilot starts** (v1.0.116): shell commands,
+  local stdio MCP servers, local LSP servers, hooks, and extensions, with or without the sandbox.
+  Values are literal (no `$VAR` or `~` expansion). A server's, hook's, or extension's own `env`
+  wins, as do variables that Copilot or the sandbox manages, and some variables cannot be set this
+  way. Local stdio MCP servers inherit these values, credential-named ones included, so keep
+  credentials out of this setting.
+- **TLS-intercepting proxies**: list the proxy's CA certificates in
+  `sandbox.userPolicy.network.extraCaCertificates` (user or managed settings, v1.0.117) instead of
+  turning the sandbox off. Use absolute paths to PEM files with no private keys; an unreadable,
+  relative, or invalid entry stops sandboxed commands from running. It takes effect when the
+  built-in local proxy is active. Sandboxed commands receive the bundle through
+  `NODE_EXTRA_CA_CERTS`, `SSL_CERT_FILE`, and similar variables; the built-in `web_fetch` tool and
+  remote MCP servers do not. A listed CA can vouch for any destination, so add only CAs you trust.
 - An **enterprise policy can enforce the sandbox** as a floor; `--no-sandbox` is then overridden.
 - Repository, user, and plugin **command** hooks run **inside** the sandbox; machine-wide policy
   hooks always run on the host.

@@ -191,6 +191,7 @@ Core software development skills applicable to any project.
 | [`spec-driven-development`](development/spec-driven-development/SKILL.md) | Write a technical spec before coding — defines interface, structure, and boundaries first |
 | [`systematic-debugging`](development/systematic-debugging/SKILL.md) | 4-phase root cause analysis (reproduce → isolate → hypothesize → verify) before fixing |
 | [`tdd-workflow`](development/tdd-workflow/SKILL.md) | Test-driven development with red-green-refactor cycles |
+| [`terraform-safe-workflow`](development/terraform-safe-workflow/SKILL.md) | Use when changing Terraform or OpenTofu code, modules, providers, or state — validate, save and review the plan, apply only that plan, confirm an empty re-plan, and recover with moved, import, or state versions |
 | [`zoom-out`](development/zoom-out/SKILL.md) | Use when you are lost in local code details — step one abstraction level up, map the owning modules and callers, and restate the system in project vocabulary |
 
 **Combo Skills** (activate when two technologies are used together):
@@ -223,6 +224,7 @@ Skills for identifying and fixing security issues.
 | [`agent-owasp-check`](security/agent-owasp-check/SKILL.md) | Audit an AI agent system against the OWASP Agentic Security Initiative Top 10 |
 | [`agent-governance`](security/agent-governance/SKILL.md) | Add policy controls, approval gates, trust scoring, and append-only audit trails to agent systems |
 | [`agent-supply-chain`](security/agent-supply-chain/SKILL.md) | Verify integrity manifests, detect tampering, and enforce promotion gates for agent plugins and MCP bundles |
+| [`container-hardening`](security/container-hardening/SKILL.md) | Use when writing, reviewing, or releasing a Dockerfile or OCI image — pin the base by digest, build multi-stage, run non-root with dropped capabilities, keep secrets out of layers, scan, and smoke-test under those limits |
 | [`evaluate-repository`](security/evaluate-repository/SKILL.md) | Score a repository 1-10 across 7 dimensions, including AI agent governance |
 | [`gha-security-review`](security/gha-security-review/SKILL.md) | Review GitHub Actions workflows for exploitable CI/CD attack paths such as pwn requests, expression injection, and credential escalation |
 | [`input-validation`](security/input-validation/SKILL.md) | Validate and sanitize all user-supplied inputs |
@@ -239,6 +241,7 @@ Skills for improving test coverage and quality.
 
 | Skill | Description |
 |-------|-------------|
+| [`fuzz-testing`](testing/fuzz-testing/SKILL.md) | Use when code parses or decodes untrusted input — write a coverage-guided fuzz target with the native fuzzer, seed a corpus, run bounded CI jobs, and turn each crash into a minimized regression test |
 | [`test-coverage`](testing/test-coverage/SKILL.md) | Analyze and improve test coverage |
 | [`e2e-testing`](testing/e2e-testing/SKILL.md) | Write and run end-to-end tests |
 | [`eval-harness`](testing/eval-harness/SKILL.md) | Use when you need to evaluate an LLM pipeline or AI feature systematically — sets up test cases, scoring rubrics, and pass/fail tracking |

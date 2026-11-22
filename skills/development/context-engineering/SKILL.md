@@ -270,6 +270,15 @@ the next turn act on permission it was never given. Make sure a briefing or comp
 A summary is a record, not a new grant. If the summary does not show that an action was approved,
 ask again instead of inferring approval from it.
 
+If you write the summary yourself (a handoff note, or compaction in your own agent harness), two
+more rules keep it honest:
+
+- A summary that stopped at the model's output limit is incomplete — discard it and keep the
+  original history, or summarize in smaller pieces; never swap the transcript for a cut-off summary
+- Strip large inline payloads (base64 blobs, `data:` URIs, binary dumps in tool errors) before
+  storing or summarizing; keep a short placeholder such as `[base64, 48 KB, omitted]` so the reader
+  knows something was there
+
 For Copilot CLI specifically, pair this with
 [`cross-session-memory`](../../copilot-exclusive/cross-session-memory/SKILL.md) when
 the handoff must survive across sessions rather than just across turns.

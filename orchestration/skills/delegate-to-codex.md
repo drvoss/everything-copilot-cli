@@ -213,7 +213,8 @@ if ($LASTEXITCODE -eq 0) {
 | `exec` | Non-interactive command execution | `codex exec --skip-git-repo-check "prompt"` |
 | `--sandbox read-only` | Preview only, non-interactive (exec default) — no changes applied | `codex exec --skip-git-repo-check --sandbox read-only "prompt"` |
 | `--sandbox workspace-write` | Sandbox policy that lets Codex's commands write inside the workspace | `codex exec --skip-git-repo-check --sandbox workspace-write "prompt"` |
-| `--model` | Choose model variant | `codex exec --skip-git-repo-check --model o4-mini` |
+| `--model` | Choose model variant (take the ID from your Codex configuration; Copilot model IDs do not apply) | `codex exec --skip-git-repo-check --model <codex-model-id> "prompt"` |
+| `-c project_doc_max_bytes=0` | Skip the project's `AGENTS.md` files when reviewing an untrusted checkout whose own instructions could steer the reviewer; user-level instructions still load. Pass it again on every resume | `codex exec --skip-git-repo-check --sandbox read-only -c project_doc_max_bytes=0 "Review this diff"` |
 
 ## Best Practices
 

@@ -126,6 +126,19 @@ npm test -- --coverage --collectCoverageFrom="src/target-module.ts" 2>&1
 npm test -- --coverage 2>&1 | Select-String "All files|Statements|Branches"
 ```
 
+### 7. Watch Suite Growth, Not Only Coverage
+
+Coverage can stay flat while the test suite keeps growing — each change brings its own new test,
+and CI gets slower without catching more bugs. Alongside the coverage number, chart how many lines
+the test code (including fixtures and helpers) has compared with the production code, and how many
+test lines each pull request adds on balance.
+
+Set the warning level from this repository's own trend, and surface it in review rather than
+failing the build; a blocking limit mostly produces denser, harder-to-read tests. A pull request
+above the level should merge or remove tests that check the same behavior, or explain why it needs
+the extra ones. (Idea adapted from `mblode/agent-skills` test-audit, MIT — see
+`THIRD-PARTY-NOTICES.md`.)
+
 ## Examples
 
 ### Cover Error Handling

@@ -288,6 +288,10 @@ when it does. Use both for unattended work:
   answers `"ask"` is denied too — there is no one to ask.
 - Machine-wide policy hooks always run on the host, outside the sandbox; an enterprise policy can
   also enforce the sandbox so that `--no-sandbox` is overridden.
+- Do not give an MCP server the name of a built-in permission type such as `shell` or `memory`.
+  CLI 1.0.117 fixed a case where approving such a server's tools for the session or for a location
+  also approved Copilot's own requests of that type. The approval still covers that server's
+  tools, including after the session is resumed.
 
 See [Local Sandbox and Settings](./copilot-exclusive-features.md#local-sandbox-and-settings) for
 the command surface.
@@ -359,9 +363,9 @@ jobs:
   analyze:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: github/codeql-action/init@v3
-      - uses: github/codeql-action/analyze@v3
+      - uses: actions/checkout@v6
+      - uses: github/codeql-action/init@v4
+      - uses: github/codeql-action/analyze@v4
 ```
 
 A low or zero finding count is not proof that every source path was analyzed. For compiled

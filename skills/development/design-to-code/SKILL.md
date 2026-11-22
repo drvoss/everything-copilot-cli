@@ -77,6 +77,11 @@ its frame and record differences item by item (spacing, alignment, type, color, 
 differences that come from the implementation; list differences that come from a token or
 component the design deviates from.
 
+Layouts also break where no design frame exists. Check one width halfway between each pair of
+adjacent designed widths, and one pixel either side of each media-query boundary in the CSS. Record
+overflow, overlapping elements, early wrapping, or a sudden alignment jump, and fix them like any
+other difference.
+
 If you cannot run the UI or take screenshots in this environment, say so and mark visual fidelity as
 unverified rather than claiming a match.
 
@@ -99,6 +104,7 @@ unverified rather than claiming a match.
 ## Verification
 
 - [ ] A screenshot at every breakpoint in the inventory, next to its design frame
+- [ ] Midpoints between designed widths and both sides of each CSS breakpoint show no overflow or overlap
 - [ ] Every required state is implemented, or the requester explicitly agreed it is out of scope
 - [ ] The project's build, lint, type check, and component tests pass
 - [ ] Keyboard focus order and visible focus work; text contrast meets the project's standard

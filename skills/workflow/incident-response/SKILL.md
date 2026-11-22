@@ -84,6 +84,23 @@ Each mitigation is a change: state it in the timeline before running it, and say
 whether it worked. Root-cause work starts once impact is contained — hand it to
 `systematic-debugging` with the timeline attached.
 
+**When the incident may be a compromise** (unexpected access, leaked credentials, tampered code or
+data), a rollback, restart, or redeploy can erase what you need to know how far it went:
+
+1. Capture first: copy the relevant logs, the running configuration, and the deployed artifact
+   digests to access-controlled storage, record a hash of each copy, and note in the timeline who
+   collected it, when, and where it is. If harm is still spreading, contain first and write down
+   what could not be preserved
+2. Contain by isolating, not wiping: disable the affected accounts and block the access path; keep
+   hosts and volumes for review. Revoke exposed tokens and keys at once when they are being abused
+   or grant broad access — do not wait for a zero-downtime rotation. Otherwise rotate them with
+   `secret-detection`, where the service owner and incident lead weigh exposure against downtime
+   when only one credential can exist, and record the choice in the timeline
+3. Bring in whoever owns security and disclosure before any external update names a cause
+
+Ordinary mitigation resumes once the evidence is preserved. Hunting for other entry points is a
+`security-scan` / `threat-model-analyst` task after containment, not part of the response.
+
 ### 4. Communicate on a Fixed Cadence
 
 Post status at a fixed interval (for example every 30 minutes for SEV1, 60 for SEV2), even when

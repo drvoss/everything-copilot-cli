@@ -14,7 +14,7 @@
   <a href="#"><img src="docs/images/badge-copilot-cli-ready.svg" alt="Copilot CLI Ready" /></a>
   <a href="#"><img src="docs/images/badge-models.svg" alt="20+ Models" /></a>
   <a href="#"><img src="docs/images/badge-agents.svg" alt="8 Agents" /></a>
-  <a href="#"><img src="docs/images/badge-skills.svg" alt="112 Skills" /></a>
+  <a href="#"><img src="docs/images/badge-skills.svg" alt="115 Skills" /></a>
   <a href="https://skills.sh/drvoss/everything-copilot-cli"><img src="https://skills.sh/b/drvoss/everything-copilot-cli" alt="skills.sh installs" /></a>
   <a href="#多ai协同编排-"><img src="docs/images/badge-multi-ai.svg" alt="Multi-AI Orchestrator" /></a>
 </p>
@@ -196,7 +196,7 @@ claude plugin install everything-copilot-cli@everything-copilot-cli
 
 我们在 Claude Code 2.1.311（Windows 11）上做了验证：当时的 109 个技能全部可以安装并运行，既支持 `/everything-copilot-cli:stack-detector` 这样的斜杠调用，也支持 Claude 自行选择技能的自动调用。插件中的技能名带有插件前缀，因此在 Claude Code 中同时安装完整集合与 `copilot-native-workflows` 不会冲突。
 
-该装哪个插件：完整集合（`everything-copilot-cli`，112 个技能）或精简包（`copilot-native-workflows`，9 个技能），二选一即可。如果两个都装，让 Claude 自行选择时，同名技能会选用完整集合中的那一份。更新时运行 `claude plugin update everything-copilot-cli@everything-copilot-cli` 并重启 Claude Code；两个插件的版本都是 0.1.1。
+该装哪个插件：完整集合（`everything-copilot-cli`，115 个技能）或精简包（`copilot-native-workflows`，9 个技能），二选一即可。如果两个都装，让 Claude 自行选择时，同名技能会选用完整集合中的那一份。更新时运行 `claude plugin update everything-copilot-cli@everything-copilot-cli` 并重启 Claude Code；两个插件的版本都是 0.1.1。
 
 有两点需要说明：
 
@@ -224,7 +224,7 @@ agy plugin install https://github.com/drvoss/everything-copilot-cli
 
 市场注册会固定在添加时的提交上，`marketplace update` 只刷新索引时间。要获取更新的提交，请先运行 `cursor-agent plugin marketplace remove everything-copilot-cli`，再不带 `--git-ref` 重新运行 `marketplace add drvoss/everything-copilot-cli`。
 
-该装哪个插件：市场中有完整集合（112 个技能）和精简包 `copilot-native-workflows`（9 个技能），安装其中一个即可。
+该装哪个插件：市场中有完整集合（115 个技能）和精简包 `copilot-native-workflows`（9 个技能），安装其中一个即可。
 
 需要了解：
 
@@ -264,12 +264,12 @@ everything-copilot-cli/
 │   ├── doc-updater.md
 │   └── refactor-cleaner.md
 │
-├── skills/                        # Reusable workflow skills (112 total)
+├── skills/                        # Reusable workflow skills (115 total)
 │   ├── copilot-exclusive/         #   ★ Copilot-only skills (26)
-│   ├── development/               #   Dev skills (27)
+│   ├── development/               #   Dev skills (28)
 │   ├── documentation/             #   Doc skills (6)
-│   ├── security/                  #   Security skills (12)
-│   ├── testing/                   #   Test skills (6)
+│   ├── security/                  #   Security skills (13)
+│   ├── testing/                   #   Test skills (7)
 │   ├── workflow/                  #   Workflow skills (27)
 │   ├── product/                   #   Product skills (5)
 │   └── content/                   #   Content & GEO skills (3)
@@ -327,7 +327,7 @@ everything-copilot-cli/
 | **doc-updater** | 使文档与代码变更保持同步 |
 | **refactor-cleaner** | 识别并执行安全的重构机会 |
 
-### 技能（Skill）（共 112 个 · 8 个类别）
+### 技能（Skill）（共 115 个 · 8 个类别）
 
 按类别组织的可复用工作流技能。全部遵循 [agentskills.io](https://agentskills.io) 规范。
 
@@ -368,7 +368,7 @@ everything-copilot-cli/
 </details>
 
 <details>
-<summary><strong>开发技能（27）</strong></summary>
+<summary><strong>开发技能（28）</strong></summary>
 
 | Skill | 说明 |
 |-------|------|
@@ -395,6 +395,7 @@ everything-copilot-cli/
 | `deprecation-and-migration` | 通过三阶段流程安全移除旧 API 并迁移到新模式 |
 | `skill-creator` | 根据工作流描述生成新的 SKILL.md 脚手架 |
 | `systematic-debugging` | 采用 reproduce → isolate → hypothesize → verify 的四阶段调试流程 |
+| `terraform-safe-workflow` | 安全修改 Terraform/OpenTofu：校验、审查保存的 plan、只 apply 该 plan、确认重新 plan 为空、用 moved/import 恢复 |
 | `zoom-out` | 从局部代码细节上移一个抽象层级，梳理所属模块、调用方，并用项目术语重述系统作用 |
 
 **组合技能**（当两种技术同时使用时启用）：
@@ -422,13 +423,14 @@ everything-copilot-cli/
 </details>
 
 <details>
-<summary><strong>安全技能（12）</strong></summary>
+<summary><strong>安全技能（13）</strong></summary>
 
 | Skill | 说明 |
 |-------|------|
 | `agent-owasp-check` | 按 OWASP Agentic Security Initiative Top 10 审计 AI agent 系统 |
 | `agent-governance` | 为 AI agent 系统加入策略控制、审批关卡、信任评分与 append-only 审计轨迹 |
 | `agent-supply-chain` | 校验 agent 插件与 MCP bundle 的完整性清单，检测篡改并实施晋级关卡 |
+| `container-hardening` | 加固 Dockerfile 与 OCI 镜像：按 digest 固定基础镜像、多阶段构建、非 root 运行、层中不留密钥、镜像扫描、最小权限启动验证 |
 | `evaluate-repository` | 含 AI agent 治理维度的七维评分卡（1–10）与修复计划 |
 | `gha-security-review` | 审查 GitHub Actions workflow 中的 pwn request、表达式注入、凭证提权等 CI/CD 攻击路径 |
 | `security-scan` | OWASP Top 10 + 依赖审计 |
@@ -490,10 +492,11 @@ everything-copilot-cli/
 </details>
 
 <details>
-<summary><strong>测试技能（6）</strong></summary>
+<summary><strong>测试技能（7）</strong></summary>
 
 | Skill | 说明 |
 |-------|------|
+| `fuzz-testing` | 用原生模糊测试器对解析器与解码器做覆盖率引导的模糊测试，限时运行 CI，并把崩溃最小化为回归测试 |
 | `test-coverage` | 识别覆盖缺口并编写有针对性的测试 |
 | `e2e-testing` | 为关键路径搭建 E2E 测试脚手架 |
 | `eval-harness` | 构建带 SQL 跟踪测试用例的 LLM pipeline 评估套件 |

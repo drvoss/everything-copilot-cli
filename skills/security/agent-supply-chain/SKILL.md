@@ -141,6 +141,22 @@ git --no-pager grep -n ">=.*$" -- "requirements.txt" "pyproject.toml"
 git --no-pager grep -n "@latest" -- ".mcp.json" "*.json" "*.yaml" "*.yml"
 ```
 
+A pinned version can still be a malicious release. Before installing a package that an MCP server
+or plugin launches, query OSV for that exact package and version and treat any `MAL-*` record as a
+block. The `ecosystem` value is case-sensitive and must be OSV's name — `npm`, `PyPI`, `NuGet`,
+`crates.io` (not `Cargo`): a misspelled name returns an error or an empty result, so record a
+non-200 response or an unrecognized ecosystem as "not checked", never as clean:
+
+```powershell
+$body = '{"package":{"name":"<package>","ecosystem":"npm"},"version":"<x.y.z>"}'
+(Invoke-RestMethod -Method Post -Uri https://api.osv.dev/v1/query -Body $body -ContentType 'application/json').vulns.id
+```
+
+Being listed in a registry is not a malware clearance. A dist-tag (`latest`, `next`) or a missing
+version cannot be checked this way — pin it first. OCI images and MCPB bundles have no OSV
+ecosystem; record them as unchecked rather than clean, and re-run the query periodically, because
+malicious releases are often reported after they were published.
+
 ### 4-A. Static Content Pattern Scan
 
 Manifest hashing proves files did not drift; it says nothing about whether the *content* itself
@@ -254,6 +270,19 @@ Use a simple status table in review notes:
 | No unpinned dependencies | ✅ / ❌ | |
 | Required metadata present | ✅ / ❌ | |
 | Ready for promotion | ✅ / ❌ | |
+
+#### Activation is a separate boundary
+
+Approving a package's bytes does not control what an agent loads. Copilot CLI, for example, reads
+custom instructions, skills, agents, hooks, and MCP configuration from the working copy, the user
+directory, and installed plugins — so a file can take effect without passing the review that gated
+the merge. For each instruction, skill, hook, or tool-config change:
+
+- Record where the runtime loads it from and who can write that location
+- Keep proposed changes out of those load paths (a staging folder or a branch) until approved
+- Approve the exact revision and scope that will load, and re-approve if an import or path changes
+- Verify from a fresh session what actually loaded (`/skills`, `/mcp`, `/agent`, the hooks the
+  session reports), not from the agent's own statement that it complied
 
 ### Cryptographic Provenance Verification
 

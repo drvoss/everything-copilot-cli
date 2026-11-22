@@ -42,6 +42,8 @@ Copilot CLI equivalent:
 > cannot see the originals. If you keep both, instruction files are all merged (remove duplicates
 > so the same rule is not loaded twice), while an agent ID defined in both `.github/agents/` and
 > `.claude/agents/` resolves to the `.github/agents/` copy.
+> Since CLI 1.0.115, Copilot CLI also reads `.claude/CLAUDE.md` in the repository root and the
+> current working directory (listed in `copilot help config`).
 
 ### Step 1: Migrate Instructions File
 
@@ -165,6 +167,7 @@ source path format here is `skills/<category>/<skill-name>/SKILL.md`.
 - Root key stays `mcpServers` (only VS Code's `.vscode/mcp.json` uses `servers`)
 - Environment variables: write `${VAR}` (since CLI 1.0.108, interactive sessions pass local server `env` values literally unless written as `${NAME}`; check `$VAR` or `${VAR:-default}` before relying on them); each local server needs a `tools` list (`["*"]` for all)
 - Root-level workspace config stays `.mcp.json`; user-specific config can move to `~/.copilot/mcp-config.json`
+- Workspace `.mcp.json` and `.github/mcp.json` may contain comments and trailing commas (CLI 1.0.116); keep the file plain JSON if another tool also reads it
 
 Claude Code v2.1.117 notes that **agent** frontmatter `mcpServers` can load during `--agent`
 main-thread runs. That is separate from repository-specific plugin or skill frontmatter rules,
@@ -393,7 +396,7 @@ Be honest about what Claude Code does better:
 | # | Capability | Workaround in Copilot CLI |
 |---|-----------|--------------------------|
 | 1 | **16 Specialized Agents** | Use 7 built-in agent types (plus custom agents) + model overrides + custom prompts |
-| 2 | **112 Curated Skills** | 112 curated skills in this repo; port your custom skills |
+| 2 | **115 Curated Skills** | 115 curated skills in this repo; port your custom skills |
 | 3 | **Full Lifecycle Hooks** | Use Copilot's 14 native events first; complement them with startup scripts + SQL logging |
 | 4 | **AgentShield Security** | Use security-reviewer agent + security skills |
 | 5 | **Claude-Optimized Integration** | Use Claude models via model override |

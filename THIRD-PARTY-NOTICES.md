@@ -20,6 +20,8 @@ The MIT License text applies to each work below; it requires keeping the copyrig
 | [garrytan/gstack](https://github.com/garrytan/gstack) | Copyright (c) 2026 Garry Tan |
 | [github/awesome-copilot](https://github.com/github/awesome-copilot) | Copyright GitHub, Inc. |
 | [mattpocock/skills](https://github.com/mattpocock/skills) | Copyright (c) 2026 Matt Pocock |
+| [mblode/agent-skills](https://github.com/mblode/agent-skills) | Copyright (c) 2026 Matthew Blode |
+| [muratcankoylan/agent-skills-for-context-engineering](https://github.com/muratcankoylan/agent-skills-for-context-engineering) | Copyright (c) 2025 Context Engineering Agent Skills Contributors |
 | [obra/superpowers](https://github.com/obra/superpowers) | Copyright (c) 2025 Jesse Vincent |
 | [sickn33/antigravity-awesome-skills](https://github.com/sickn33/antigravity-awesome-skills) | Copyright (c) 2026 Antigravity User |
 | [anthropics/claude-code-security-review](https://github.com/anthropics/claude-code-security-review) | Copyright (c) 2025 Anthropic |

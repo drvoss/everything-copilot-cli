@@ -74,6 +74,26 @@ git --no-pager log --all -p -S "api_key" --oneline | Select-Object -First 20
 **Step 1: Rotate the credential immediately**
 Any secret found in source code should be considered compromised.
 
+Revoking a key that services still use causes an outage, so rotate in this order when the
+provider allows two valid credentials at once:
+
+1. List every consumer of the credential (services, CI secrets, scheduled jobs, other teams)
+2. Issue the new credential and store it in the secret manager; do not paste it into chat or tickets
+3. Switch each consumer to the new credential and confirm a successful authenticated call from each
+4. Revoke the old credential at the provider, not only in your configuration
+5. Prove the revocation: a request with the old credential is now refused (for example `401`), and
+   requests with the new one still succeed
+6. Check the provider's audit log for use of the old credential between exposure and revocation
+
+An exposed credential is already compromised, so the overlap exists only to move consumers, not to
+keep the old key as a fallback. Keep the overlap as short as the switch takes; if a consumer fails,
+fix it forward with the new credential rather than pointing it back at the exposed one. Rolling back
+to the old credential is acceptable only in a routine rotation where nothing was exposed. If the key
+is being actively abused, revoke it now. If the provider allows only one valid credential, the
+service owner and whoever leads the incident decide — from the key's permissions, how widely it was
+exposed, and the cost of downtime — between immediate revocation, reducing the key's permissions
+first, or a short planned cutover, and record that decision.
+
 **Step 2: Replace with environment variables**
 
 ```typescript

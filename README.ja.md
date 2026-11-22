@@ -14,7 +14,7 @@
   <a href="#"><img src="docs/images/badge-copilot-cli-ready.svg" alt="Copilot CLI Ready" /></a>
   <a href="#"><img src="docs/images/badge-models.svg" alt="20+ Models" /></a>
   <a href="#"><img src="docs/images/badge-agents.svg" alt="8 Agents" /></a>
-  <a href="#"><img src="docs/images/badge-skills.svg" alt="112 Skills" /></a>
+  <a href="#"><img src="docs/images/badge-skills.svg" alt="115 Skills" /></a>
   <a href="https://skills.sh/drvoss/everything-copilot-cli"><img src="https://skills.sh/b/drvoss/everything-copilot-cli" alt="skills.sh installs" /></a>
   <a href="#マルチaiオーケストレーション-"><img src="docs/images/badge-multi-ai.svg" alt="Multi-AI Orchestrator" /></a>
 </p>
@@ -197,7 +197,7 @@ claude plugin install everything-copilot-cli@everything-copilot-cli
 
 Claude Code 2.1.311（Windows 11）で確認しました。当時の 109 個のスキルがすべてインストールされて動作し、`/everything-copilot-cli:stack-detector` のようなスラッシュ呼び出しも、Claude が自分で選ぶ自動呼び出しも使えます。プラグインのスキル名にはプラグイン名の接頭辞が付くため、フルコレクションと `copilot-native-workflows` を同時に入れても Claude Code では衝突しません。
 
-どのプラグインを入れるか：フルコレクション（`everything-copilot-cli`、スキル 112 個）か、集中バンドル（`copilot-native-workflows`、スキル 9 個）のどちらかを選びます。両方入れた場合、Claude に選ばせたときは同名スキルのうちフルコレクション側が使われました。更新は `claude plugin update everything-copilot-cli@everything-copilot-cli` を実行し、Claude Code を再起動してください。どちらのプラグインもバージョンは 0.1.1 です。
+どのプラグインを入れるか：フルコレクション（`everything-copilot-cli`、スキル 115 個）か、集中バンドル（`copilot-native-workflows`、スキル 9 個）のどちらかを選びます。両方入れた場合、Claude に選ばせたときは同名スキルのうちフルコレクション側が使われました。更新は `claude plugin update everything-copilot-cli@everything-copilot-cli` を実行し、Claude Code を再起動してください。どちらのプラグインもバージョンは 0.1.1 です。
 
 知っておいていただきたい点が 2 つあります。
 
@@ -225,7 +225,7 @@ Cursor Agent CLI 2026.10.22 と Antigravity CLI 1.4.7（Windows 11）で確認�
 
 マーケットプレイスの登録は追加時点のコミットに固定され、`marketplace update` はインデックス時刻を更新するだけです。新しいコミットを取り込むには、`cursor-agent plugin marketplace remove everything-copilot-cli` を実行し、`--git-ref` なしで `marketplace add drvoss/everything-copilot-cli` をやり直してください。
 
-どのプラグインを入れるか：マーケットプレイスにはフルコレクション（スキル 112 個）と集中バンドル `copilot-native-workflows`（スキル 9 個）があります。どちらか一方をインストールしてください。
+どのプラグインを入れるか：マーケットプレイスにはフルコレクション（スキル 115 個）と集中バンドル `copilot-native-workflows`（スキル 9 個）があります。どちらか一方をインストールしてください。
 
 知っておいていただきたい点：
 
@@ -265,12 +265,12 @@ everything-copilot-cli/
 │   ├── doc-updater.md
 │   └── refactor-cleaner.md
 │
-├── skills/                        # Reusable workflow skills (112 total)
+├── skills/                        # Reusable workflow skills (115 total)
 │   ├── copilot-exclusive/         #   ★ Copilot-only skills (26)
-│   ├── development/               #   Dev skills (27)
+│   ├── development/               #   Dev skills (28)
 │   ├── documentation/             #   Doc skills (6)
-│   ├── security/                  #   Security skills (12)
-│   ├── testing/                   #   Test skills (6)
+│   ├── security/                  #   Security skills (13)
+│   ├── testing/                   #   Test skills (7)
 │   ├── workflow/                  #   Workflow skills (27)
 │   ├── product/                   #   Product skills (5)
 │   └── content/                   #   Content & GEO skills (3)
@@ -328,7 +328,7 @@ everything-copilot-cli/
 | **doc-updater** | code 変更に合わせて documentation を同期します |
 | **refactor-cleaner** | 安全な refactoring 機会を特定し、実行します |
 
-### スキル（合計112・8カテゴリ）
+### スキル（合計115・8カテゴリ）
 
 カテゴリ別に整理された再利用可能なワークフロースキルです。すべて [agentskills.io](https://agentskills.io) 仕様に従っています。
 
@@ -369,7 +369,7 @@ GitHub Copilot CLI 固有の機能を活用する skill です。
 </details>
 
 <details>
-<summary><strong>開発 Skills（27）</strong></summary>
+<summary><strong>開発 Skills（28）</strong></summary>
 
 | Skill | 説明 |
 |-------|-------------|
@@ -396,6 +396,7 @@ GitHub Copilot CLI 固有の機能を活用する skill です。
 | `deprecation-and-migration` | 3フェーズで旧 API を安全に廃止し、新パターンへ移行します |
 | `skill-creator` | workflow の説明から新しい SKILL.md の雛形を作成します |
 | `systematic-debugging` | reproduce → isolate → hypothesize → verify の 4段階でデバッグします |
+| `terraform-safe-workflow` | Terraform/OpenTofu を安全に変更：検証、保存した plan のレビュー、その plan だけを apply、再 plan が空であることを確認、moved/import で復旧 |
 | `zoom-out` | ローカルな code detail から 1 段階抽象度を上げ、owner module と caller を把握して project 用語で再説明します |
 
 **Combo Skills**（2つの技術を併用する場合に有効化）:
@@ -423,13 +424,14 @@ GitHub Copilot CLI 固有の機能を活用する skill です。
 </details>
 
 <details>
-<summary><strong>セキュリティ Skills（12）</strong></summary>
+<summary><strong>セキュリティ Skills（13）</strong></summary>
 
 | Skill | 説明 |
 |-------|-------------|
 | `agent-owasp-check` | AI agent システムを OWASP Agentic Security Initiative Top 10 に沿って監査します |
 | `agent-governance` | AI agent システムに policy controls、approval gates、trust scoring、append-only audit trails を追加します |
 | `agent-supply-chain` | agent plugin と MCP bundle の integrity manifest を検証し、tampering 検出と promotion gate を適用します |
+| `container-hardening` | Dockerfile と OCI イメージの強化：digest 固定のベース、マルチステージ、non-root 実行、レイヤーに secret を残さない、イメージスキャン、最小権限での起動確認 |
 | `evaluate-repository` | AI agent governance を含む 7次元 scorecard（1〜10）と remediation plan を作成します |
 | `gha-security-review` | GitHub Actions workflow の pwn request、expression injection、credential escalation などの CI/CD 攻撃経路をレビューします |
 | `security-scan` | OWASP Top 10 + dependency audit を実施します |
@@ -491,10 +493,11 @@ GitHub Copilot CLI 固有の機能を活用する skill です。
 </details>
 
 <details>
-<summary><strong>テスト Skills（6）</strong></summary>
+<summary><strong>テスト Skills（7）</strong></summary>
 
 | Skill | 説明 |
 |-------|-------------|
+| `fuzz-testing` | パーサーやデコーダーをネイティブ fuzzer でカバレッジ誘導 fuzzing し、時間制限付き CI 実行と最小化したクラッシュ回帰テストにつなげます |
 | `test-coverage` | ギャップを特定し、狙いを定めた test を作成します |
 | `e2e-testing` | 重要経路向け E2E test scaffolding |
 | `eval-harness` | SQL 追跡 test case 付きで LLM pipeline 評価スイートを構築します |

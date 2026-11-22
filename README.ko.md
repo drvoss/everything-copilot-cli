@@ -14,7 +14,7 @@
   <a href="#"><img src="docs/images/badge-copilot-cli-ready.svg" alt="Copilot CLI Ready" /></a>
   <a href="#"><img src="docs/images/badge-models.svg" alt="20+ Models" /></a>
   <a href="#"><img src="docs/images/badge-agents.svg" alt="8 Agents" /></a>
-  <a href="#"><img src="docs/images/badge-skills.svg" alt="112 Skills" /></a>
+  <a href="#"><img src="docs/images/badge-skills.svg" alt="115 Skills" /></a>
   <a href="https://skills.sh/drvoss/everything-copilot-cli"><img src="https://skills.sh/b/drvoss/everything-copilot-cli" alt="skills.sh installs" /></a>
   <a href="#multi-ai-orchestration-"><img src="docs/images/badge-multi-ai.svg" alt="Multi-AI Orchestrator" /></a>
 </p>
@@ -197,7 +197,7 @@ claude plugin install everything-copilot-cli@everything-copilot-cli
 
 Claude Code 2.1.311(Windows 11)에서 확인했습니다. 당시 109개 스킬이 모두 설치되어 실행되고, `/everything-copilot-cli:stack-detector` 같은 슬래시 호출과 Claude가 스스로 고르는 자동 호출이 모두 동작합니다. 플러그인 스킬 이름에는 플러그인 접두사가 붙으므로, 전체 컬렉션과 `copilot-native-workflows`를 함께 설치해도 Claude Code에서는 충돌하지 않습니다.
 
-어떤 플러그인을 설치할까요? 전체 컬렉션(`everything-copilot-cli`, 스킬 112개)과 집중 번들(`copilot-native-workflows`, 스킬 9개) 중에서 고르면 됩니다. 둘 다 설치하면 Claude가 직접 고를 때 이름이 같은 스킬은 전체 컬렉션 쪽이 선택됐습니다. 갱신은 `claude plugin update everything-copilot-cli@everything-copilot-cli`를 실행하고 Claude Code를 다시 시작하세요. 두 플러그인 모두 버전은 0.1.1입니다.
+어떤 플러그인을 설치할까요? 전체 컬렉션(`everything-copilot-cli`, 스킬 115개)과 집중 번들(`copilot-native-workflows`, 스킬 9개) 중에서 고르면 됩니다. 둘 다 설치하면 Claude가 직접 고를 때 이름이 같은 스킬은 전체 컬렉션 쪽이 선택됐습니다. 갱신은 `claude plugin update everything-copilot-cli@everything-copilot-cli`를 실행하고 Claude Code를 다시 시작하세요. 두 플러그인 모두 버전은 0.1.1입니다.
 
 알아 두실 점이 두 가지 있습니다.
 
@@ -227,7 +227,7 @@ Cursor는 우리 `.claude-plugin/marketplace.json`도 읽습니다. `cursor-agen
 
 마켓플레이스 등록은 추가한 시점의 커밋에 고정되며, `marketplace update`는 인덱싱 시각만 갱신합니다. 새 커밋을 받으려면 `cursor-agent plugin marketplace remove everything-copilot-cli`를 실행한 뒤 `--git-ref` 없이 `marketplace add drvoss/everything-copilot-cli`를 다시 실행하세요.
 
-어떤 플러그인을 설치할까요? 마켓플레이스에는 전체 컬렉션(스킬 112개)과 집중 번들 `copilot-native-workflows`(스킬 9개)가 있으며, 둘 중 하나를 설치하면 됩니다.
+어떤 플러그인을 설치할까요? 마켓플레이스에는 전체 컬렉션(스킬 115개)과 집중 번들 `copilot-native-workflows`(스킬 9개)가 있으며, 둘 중 하나를 설치하면 됩니다.
 
 알아 두실 점:
 
@@ -267,12 +267,12 @@ everything-copilot-cli/
 │   ├── doc-updater.md
 │   └── refactor-cleaner.md
 │
-├── skills/                        # 재사용 가능한 워크플로우 스킬 (112개)
+├── skills/                        # 재사용 가능한 워크플로우 스킬 (115개)
 │   ├── copilot-exclusive/         #   ★ Copilot 전용 스킬 (26개)
-│   ├── development/               #   개발 스킬 (27개)
+│   ├── development/               #   개발 스킬 (28개)
 │   ├── documentation/             #   문서화 스킬 (6개)
-│   ├── security/                  #   보안 스킬 (12개)
-│   ├── testing/                   #   테스팅 스킬 (6개)
+│   ├── security/                  #   보안 스킬 (13개)
+│   ├── testing/                   #   테스팅 스킬 (7개)
 │   ├── workflow/                  #   워크플로우 스킬 (27개)
 │   ├── product/                   #   프로덕트 스킬 (5개)
 │   └── content/                   #   콘텐츠 & GEO 스킬 (3개)
@@ -330,7 +330,7 @@ everything-copilot-cli/
 | **doc-updater** | 코드 변경에 맞춰 문서를 동기화 |
 | **refactor-cleaner** | 안전한 리팩토링 기회를 식별하고 실행 |
 
-### 스킬 (총 112개 · 8개 카테고리)
+### 스킬 (총 115개 · 8개 카테고리)
 
 에이전트가 호출할 수 있는 재사용 가능하고 조합 가능한 워크플로우입니다. 모두 [agentskills.io](https://agentskills.io) 스펙을 따릅니다.
 
@@ -371,7 +371,7 @@ GitHub Copilot CLI 고유 기능을 활용하는 스킬입니다:
 </details>
 
 <details>
-<summary><strong>개발 스킬 (27개)</strong></summary>
+<summary><strong>개발 스킬 (28개)</strong></summary>
 
 | 스킬 | 설명 |
 |------|------|
@@ -398,6 +398,7 @@ GitHub Copilot CLI 고유 기능을 활용하는 스킬입니다:
 | `deprecation-and-migration` | 3단계 프로세스로 구 API를 안전하게 제거하고 새 패턴으로 마이그레이션 |
 | `skill-creator` | 워크플로우 설명에서 새 SKILL.md 초안 생성 |
 | `systematic-debugging` | 재현 → 격리 → 가설 → 검증의 4단계 디버깅 |
+| `terraform-safe-workflow` | Terraform/OpenTofu 를 안전하게 변경: 검증, 저장한 plan 검토, 그 plan 만 apply, 재 plan 무변경 확인, moved/import 로 복구 |
 | `zoom-out` | 로컬 코드 디테일에서 한 단계 추상화 수준을 올려 소유 모듈, 호출자, 도메인 의미를 다시 맵핑 |
 
 **콤보 스킬** (두 기술을 함께 사용할 때 활성화):
@@ -425,13 +426,14 @@ GitHub Copilot CLI 고유 기능을 활용하는 스킬입니다:
 </details>
 
 <details>
-<summary><strong>보안 스킬 (12개)</strong></summary>
+<summary><strong>보안 스킬 (13개)</strong></summary>
 
 | 스킬 | 설명 |
 |------|------|
 | `agent-owasp-check` | AI 에이전트 시스템을 OWASP Agentic Security Initiative Top 10 기준으로 점검 |
 | `agent-governance` | AI 에이전트 시스템에 정책 제어, 승인 게이트, 신뢰 점수, append-only 감사 추적을 추가 |
 | `agent-supply-chain` | 에이전트 플러그인과 MCP 번들의 무결성 매니페스트를 검증하고 변조 탐지 및 승격 게이트를 적용 |
+| `container-hardening` | Dockerfile·OCI 이미지 강화: digest 고정 베이스, 멀티스테이지, non-root 실행, 레이어에 시크릿 금지, 이미지 스캔, 최소 권한 기동 확인 |
 | `evaluate-repository` | AI 에이전트 거버넌스를 포함한 7개 차원 1~10점 보안 스코어카드 + 개선 계획 |
 | `gha-security-review` | GitHub Actions 워크플로우에서 pwn request, 표현식 주입, 자격 증명 상승 같은 CI/CD 공격 경로를 검토 |
 | `security-scan` | OWASP Top 10 + 의존성 감사 |
@@ -493,10 +495,11 @@ GitHub Copilot CLI 고유 기능을 활용하는 스킬입니다:
 </details>
 
 <details>
-<summary><strong>테스팅 스킬 (6개)</strong></summary>
+<summary><strong>테스팅 스킬 (7개)</strong></summary>
 
 | 스킬 | 설명 |
 |------|------|
+| `fuzz-testing` | 파서·디코더를 생태계 기본 퍼저로 커버리지 유도 퍼징하고, 시간 제한 CI 실행과 최소화한 크래시 회귀 테스트로 마무리 |
 | `test-coverage` | 커버리지 갭 식별 및 타겟 테스트 작성 |
 | `e2e-testing` | 핵심 사용자 경로 E2E 테스트 스캐폴딩 |
 | `eval-harness` | SQL 추적 테스트 케이스로 LLM 파이프라인 평가 스위트 구축 |
