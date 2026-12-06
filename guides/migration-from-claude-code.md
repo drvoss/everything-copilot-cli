@@ -396,7 +396,7 @@ Be honest about what Claude Code does better:
 | # | Capability | Workaround in Copilot CLI |
 |---|-----------|--------------------------|
 | 1 | **16 Specialized Agents** | Use 7 built-in agent types (plus custom agents) + model overrides + custom prompts |
-| 2 | **115 Curated Skills** | 115 curated skills in this repo; port your custom skills |
+| 2 | **117 Curated Skills** | 117 curated skills in this repo; port your custom skills |
 | 3 | **Full Lifecycle Hooks** | Use Copilot's 14 native events first; complement them with startup scripts + SQL logging |
 | 4 | **AgentShield Security** | Use security-reviewer agent + security skills |
 | 5 | **Claude-Optimized Integration** | Use Claude models via model override |

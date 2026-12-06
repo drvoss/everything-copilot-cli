@@ -173,12 +173,14 @@ Core software development skills applicable to any project.
 | [`context-engineering`](development/context-engineering/SKILL.md) | Optimize information delivery to AI agents — minimize noise, maximize signal |
 | [`cpp-debugging`](development/cpp-debugging/SKILL.md) | Use when a C++ failure involves memory lifetime, undefined behavior, native crashes, or debugger-only state — debug with symbols, sanitizers, and platform-native debuggers before patching symptoms |
 | [`deprecation-and-migration`](development/deprecation-and-migration/SKILL.md) | Safely remove old APIs and migrate to new patterns with a 3-phase process |
+| [`design-reference-extraction`](development/design-reference-extraction/SKILL.md) | Use when the UI should follow a reference page or screenshot — measure its colors, fonts, type scale, spacing, radii, and states (screenshot values are marked inferred), name them as tokens, build a token-only specimen, re-measure it against the reference, then write DESIGN.md |
 | [`design-to-code`](development/design-to-code/SKILL.md) | Use when a design (Figma frame, screenshot, or handoff) must become production UI — map it to existing tokens and components, implement only that scope, and compare at every breakpoint |
 | [`fix-build-errors`](development/fix-build-errors/SKILL.md) | Diagnose and fix build failures fast |
 | [`fix-github-issue`](development/fix-github-issue/SKILL.md) | Resolve a GitHub Issue end-to-end: read → locate → fix → test → PR |
 | [`go-runtime-debugging`](development/go-runtime-debugging/SKILL.md) | Use when a Go program panics, hangs, deadlocks, leaks goroutines or memory, or reports a data race — reproduce it, then diagnose with -race, goroutine dumps, pprof, traces, and Delve |
 | [`implement`](development/implement/SKILL.md) | Turn a PRD, spec, or set of issues into committed code via a five-step TDD → validate → review → commit loop |
 | [`improve-codebase-architecture`](development/improve-codebase-architecture/SKILL.md) | Use when a codebase feels hard to change, test, or navigate — surface architectural friction and walk one deeper-module candidate into a concrete refactoring direction |
+| [`kubernetes-maintenance-preflight`](development/kubernetes-maintenance-preflight/SKILL.md) | Use before draining, cordoning, or upgrading a Kubernetes node — snapshot its pods read-only, classify what drain skips, refuses, or destroys, check PodDisruptionBudget allowances and ready endpoints elsewhere, and record a go or no-go |
 | [`performance-optimization`](development/performance-optimization/SKILL.md) | Measure first, isolate bottlenecks, and prove that a performance change actually helps |
 | [`pr-multi-perspective-review`](development/pr-multi-perspective-review/SKILL.md) | Review PRs from 6 lenses: PM / Dev / QA / Security / DevOps / UX |
 | [`review`](development/review/SKILL.md) | Compare changes against a pinned git reference on two separate axes: repository standards and originating spec |
@@ -221,7 +223,7 @@ Skills for identifying and fixing security issues.
 
 | Skill | Description |
 |-------|-------------|
-| [`agent-owasp-check`](security/agent-owasp-check/SKILL.md) | Audit an AI agent system against the OWASP Agentic Security Initiative Top 10 |
+| [`agent-owasp-check`](security/agent-owasp-check/SKILL.md) | Audit an AI agent system against the OWASP Top 10 for Agentic Applications |
 | [`agent-governance`](security/agent-governance/SKILL.md) | Add policy controls, approval gates, trust scoring, and append-only audit trails to agent systems |
 | [`agent-supply-chain`](security/agent-supply-chain/SKILL.md) | Verify integrity manifests, detect tampering, and enforce promotion gates for agent plugins and MCP bundles |
 | [`container-hardening`](security/container-hardening/SKILL.md) | Use when writing, reviewing, or releasing a Dockerfile or OCI image — pin the base by digest, build multi-stage, run non-root with dropped capabilities, keep secrets out of layers, scan, and smoke-test under those limits |

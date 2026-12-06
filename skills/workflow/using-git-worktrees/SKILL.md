@@ -156,8 +156,13 @@ if ($target.Path -notin $known) {
 
 ## For Copilot Orchestrators: Direct Agents into the Right Worktree
 
-Copilot CLI does not expose a dedicated `EnterWorktree` tool. The safe equivalent is to put
-the agent in the correct checkout up front and restate that boundary in the brief.
+Copilot CLI has no `EnterWorktree` tool that moves the whole session. Since v1.0.119 the opt-in
+`sessionDirectoryTool` setting (off by default; it takes effect on the next turn or in a new
+session) gives the agent a `change_session_directory` tool that moves where the session's tools run
+— for example into another existing worktree — but instructions, skills, hooks, and MCP servers
+stay as they were loaded from the original project. The safe
+default is still to put the agent in the correct checkout up front and restate that boundary in
+the brief.
 
 Use a prompt that names the exact worktree path and forbids edits in the main checkout:
 

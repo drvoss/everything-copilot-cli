@@ -14,7 +14,7 @@
   <a href="#"><img src="docs/images/badge-copilot-cli-ready.svg" alt="Copilot CLI Ready" /></a>
   <a href="#"><img src="docs/images/badge-models.svg" alt="20+ Models" /></a>
   <a href="#"><img src="docs/images/badge-agents.svg" alt="8 Agents" /></a>
-  <a href="#"><img src="docs/images/badge-skills.svg" alt="115 Skills" /></a>
+  <a href="#"><img src="docs/images/badge-skills.svg" alt="117 Skills" /></a>
   <a href="https://skills.sh/drvoss/everything-copilot-cli"><img src="https://skills.sh/b/drvoss/everything-copilot-cli" alt="skills.sh installs" /></a>
   <a href="#マルチaiオーケストレーション-"><img src="docs/images/badge-multi-ai.svg" alt="Multi-AI Orchestrator" /></a>
 </p>
@@ -152,6 +152,9 @@ copilot skill remove fix-build-errors
 `--project` を付けるとプロジェクトの `.github/skills` に**コピー**されます。directory を渡した場合は
 コピーせず**skill ソースとして登録**されるため、`--project` は適用されません。旧形式の
 `copilot plugins install/remove --skill` と `--scope` フラグは Copilot CLI v1.0.85 で廃止されました。
+v1.0.121 以降、`copilot skill remove NAME` は `copilot skill list` に表示されるプロジェクト skill も
+削除します。`.agents/skills`・`.claude/skills` と現在のディレクトリの `.github/skills` にある skill が対象です。
+同じ名前が複数のソースにある場合は、削除する前に `copilot skill list` でパスを確認してください。
 Copilot は marketplace 管理とリソースごとの有効化・無効化にも対応しています。詳しくは [plugin と marketplace のライフサイクルガイド](guides/copilot-exclusive-features.md#plugin-and-marketplace-lifecycle) を参照してください。
 
 その後、project にインストールした agent・skill・rule を使って Copilot CLI を開始します。
@@ -197,7 +200,7 @@ claude plugin install everything-copilot-cli@everything-copilot-cli
 
 Claude Code 2.1.311（Windows 11）で確認しました。当時の 109 個のスキルがすべてインストールされて動作し、`/everything-copilot-cli:stack-detector` のようなスラッシュ呼び出しも、Claude が自分で選ぶ自動呼び出しも使えます。プラグインのスキル名にはプラグイン名の接頭辞が付くため、フルコレクションと `copilot-native-workflows` を同時に入れても Claude Code では衝突しません。
 
-どのプラグインを入れるか：フルコレクション（`everything-copilot-cli`、スキル 115 個）か、集中バンドル（`copilot-native-workflows`、スキル 9 個）のどちらかを選びます。両方入れた場合、Claude に選ばせたときは同名スキルのうちフルコレクション側が使われました。更新は `claude plugin update everything-copilot-cli@everything-copilot-cli` を実行し、Claude Code を再起動してください。どちらのプラグインもバージョンは 0.1.1 です。
+どのプラグインを入れるか：フルコレクション（`everything-copilot-cli`、スキル 117 個）か、集中バンドル（`copilot-native-workflows`、スキル 9 個）のどちらかを選びます。両方入れた場合、Claude に選ばせたときは同名スキルのうちフルコレクション側が使われました。更新は `claude plugin update everything-copilot-cli@everything-copilot-cli` を実行し、Claude Code を再起動してください。どちらのプラグインもバージョンは 0.1.1 です。
 
 知っておいていただきたい点が 2 つあります。
 
@@ -225,7 +228,7 @@ Cursor Agent CLI 2026.10.22 と Antigravity CLI 1.4.7（Windows 11）で確認�
 
 マーケットプレイスの登録は追加時点のコミットに固定され、`marketplace update` はインデックス時刻を更新するだけです。新しいコミットを取り込むには、`cursor-agent plugin marketplace remove everything-copilot-cli` を実行し、`--git-ref` なしで `marketplace add drvoss/everything-copilot-cli` をやり直してください。
 
-どのプラグインを入れるか：マーケットプレイスにはフルコレクション（スキル 115 個）と集中バンドル `copilot-native-workflows`（スキル 9 個）があります。どちらか一方をインストールしてください。
+どのプラグインを入れるか：マーケットプレイスにはフルコレクション（スキル 117 個）と集中バンドル `copilot-native-workflows`（スキル 9 個）があります。どちらか一方をインストールしてください。
 
 知っておいていただきたい点：
 
@@ -265,9 +268,9 @@ everything-copilot-cli/
 │   ├── doc-updater.md
 │   └── refactor-cleaner.md
 │
-├── skills/                        # Reusable workflow skills (115 total)
+├── skills/                        # Reusable workflow skills (117 total)
 │   ├── copilot-exclusive/         #   ★ Copilot-only skills (26)
-│   ├── development/               #   Dev skills (28)
+│   ├── development/               #   Dev skills (30)
 │   ├── documentation/             #   Doc skills (6)
 │   ├── security/                  #   Security skills (13)
 │   ├── testing/                   #   Test skills (7)
@@ -328,7 +331,7 @@ everything-copilot-cli/
 | **doc-updater** | code 変更に合わせて documentation を同期します |
 | **refactor-cleaner** | 安全な refactoring 機会を特定し、実行します |
 
-### スキル（合計115・8カテゴリ）
+### スキル（合計117・8カテゴリ）
 
 カテゴリ別に整理された再利用可能なワークフロースキルです。すべて [agentskills.io](https://agentskills.io) 仕様に従っています。
 
@@ -369,13 +372,15 @@ GitHub Copilot CLI 固有の機能を活用する skill です。
 </details>
 
 <details>
-<summary><strong>開発 Skills（28）</strong></summary>
+<summary><strong>開発 Skills（30）</strong></summary>
 
 | Skill | 説明 |
 |-------|-------------|
 | `api-and-interface-design` | 公開 API / CLI / webhook / SDK の契約を実装前に定義します |
+| `design-reference-extraction` | 参照ページを実測して（スクリーンショットから読んだ値は推定と明記）デザイントークンにまとめ、スペシメンページで再測定して検証してから DESIGN.md に記録します |
 | `design-to-code` | Figma フレーム・スクリーンショット・handoff を既存の token と component で本番 UI にし、breakpoint ごとにデザインと比較します |
 | `go-runtime-debugging` | Go の panic・hang・deadlock・goroutine/メモリリーク・data race を -race、goroutine dump、pprof、trace、Delve で診断します |
+| `kubernetes-maintenance-preflight` | Kubernetes ノードを drain する前の読み取り専用プリフライト：Pod の分類、PodDisruptionBudget の許容数、他ノードの ready エンドポイント、go/no-go の記録 |
 | `tdd-workflow` | Red → Green → Refactor サイクル |
 | `code-review` | 重大度レベル付きの構造化 review |
 | `cpp-debugging` | C++ の失敗が寿命、未定義動作、native crash、debugger でしか見えない状態を含むときに、symbol、sanitizer、platform-native debugger で症状パッチ前に原因を追跡します |
@@ -428,7 +433,7 @@ GitHub Copilot CLI 固有の機能を活用する skill です。
 
 | Skill | 説明 |
 |-------|-------------|
-| `agent-owasp-check` | AI agent システムを OWASP Agentic Security Initiative Top 10 に沿って監査します |
+| `agent-owasp-check` | AI agent システムを OWASP Top 10 for Agentic Applications に沿って監査します |
 | `agent-governance` | AI agent システムに policy controls、approval gates、trust scoring、append-only audit trails を追加します |
 | `agent-supply-chain` | agent plugin と MCP bundle の integrity manifest を検証し、tampering 検出と promotion gate を適用します |
 | `container-hardening` | Dockerfile と OCI イメージの強化：digest 固定のベース、マルチステージ、non-root 実行、レイヤーに secret を残さない、イメージスキャン、最小権限での起動確認 |

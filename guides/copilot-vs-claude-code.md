@@ -48,7 +48,7 @@ unique capabilities.
 | SQL Task Tracking | ✅ Built-in SQLite | ❌ File-based | Query todos, track state with SQL |
 | Todo Dependencies | ✅ SQL dependency graph | ❌ Manual tracking | Automatically find "ready" tasks |
 | Context compression hook | ✅ `preCompact` hook (notification-only, cannot block) | ✅ `PreCompact` hook (v2.1.105) | Both expose a compaction-lifecycle hook; Copilot's is observe-only, Claude's can act before compaction |
-| Existing worktree entry | ⚠️ No command for entering an existing worktree; `/worktree`, `/new worktree`, `/fork worktree`, and `/move` create and switch instead (`/worktree new` is deprecated) | ✅ `EnterWorktree` (v2.1.105) | Claude has a first-class existing-entry tool; Copilot has first-class create-and-switch surfaces |
+| Existing worktree entry | ⚠️ No command for entering an existing worktree (the opt-in `sessionDirectoryTool` setting, v1.0.119, lets the agent move only its tools there); `/worktree`, `/new worktree`, `/fork worktree`, and `/move` create and switch instead (`/worktree new` is deprecated) | ✅ `EnterWorktree` (v2.1.105) | Claude has a first-class existing-entry tool; Copilot has first-class create-and-switch surfaces |
 | **Memory & State** | | | |
 | Session Database | ✅ SQL built-in | ❌ None | Structured state that survives compaction |
 | Cross-Session Memory | ✅ `session_store` read-only DB (experimental) | ⚠️ `CLAUDE.md` + hooks + memory files | Both approaches are evolving; Claude Code has more options |
@@ -62,7 +62,7 @@ unique capabilities.
 | MCP Protocol | ✅ Client + server | ✅ Client + server | Both support MCP |
 | Agent Council | ✅ Multi-tool deliberation | ❌ Single-tool | Bring multiple AIs to decisions |
 | **Extensibility** | | | |
-| Skill Library | ✅ 115 curated skills in this collection | ⚠️ Community libraries vary by source | This repository currently ships 115 Copilot skills; cross-tool counts are not normalized |
+| Skill Library | ✅ 117 curated skills in this collection | ⚠️ Community libraries vary by source | This repository currently ships 117 Copilot skills; cross-tool counts are not normalized |
 | Hook System | ✅ Native lifecycle hooks (14 events) | ✅ Full lifecycle hooks | Both have first-party hook systems now; Copilot's `preCompact` is notification-only while Claude's `PreCompact` can act before compaction |
 | Custom Commands | ✅ Slash commands + plugins | ✅ Slash commands | Both support custom commands |
 | Security Scanning | ⚠️ Via skills | ⚠️ Via skills | Both rely on security skill workflows |
@@ -173,7 +173,7 @@ specialization means agents are more focused and effective at their specific tas
 
 ### 2. More Mature Community Skill Ecosystem
 
-This repository currently ships 115 Copilot skills. Claude Code's ecosystem may still
+This repository currently ships 117 Copilot skills. Claude Code's ecosystem may still
 feel more mature in some teams because its community has shared reusable skills and
 hook-based workflows for longer.
 

@@ -38,6 +38,10 @@ Use the `/resume` command to pick up where you left off:
 This lists your recent sessions. Select one to continue with full context restored,
 including conversation history, file state, and session database.
 
+From the shell, `copilot --continue` resumes the most recent session, preferring one from the
+current branch, repository, or directory and skipping any session that is open in another Copilot
+process; `copilot --resume NAME` (or an ID or ID prefix) picks a specific one.
+
 ### 2. Search Across Sessions
 
 #### Option A: `/chronicle` for fast discovery

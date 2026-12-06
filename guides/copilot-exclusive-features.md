@@ -230,19 +230,20 @@ the reference table.
 | `gemini-3.8-flash` | Google | Fast/Cheap | Fast Google Gemini responses |
 
 This catalog mirrors the **Supported models** table in the official Copilot CLI command reference
-(checked 2026-11-27) for IDs that the shipped CLI also lists in `copilot help config` (1.0.117).
+(checked 2026-12-06) for IDs that the shipped CLI also lists in `copilot help config` (1.0.121).
 The reference table still shows `gpt-5.4` and `gemini-3.7-flash`, which retired on 2026-10-19,
 so they are left out here. CLI 1.0.115 added `gemini-4-hydrogen` to the model picker, and the
-1.0.117 list includes it.
+1.0.121 list still includes it.
 GitHub's per-client model table lists about 30 models as available in Copilot CLI — including
 Claude Fable, Gemini 4, MAI Code, xAI Grok, and Kimi models — so `/model` usually shows more than
 this catalog; take the exact ID from `/model` for those.
 "Opt-in" means the model is recommended but is not the automatic default.
 Pass `--model auto` (or choose Auto in `/model`) to let Copilot pick a model. Availability still
 varies by plan, region, and organization policy, and GitHub retires models on a published
-schedule — for example, `gpt-5-mini` and `gpt-5.4` retired on 2026-10-19 and
-`claude-sonnet-4.6` / `claude-opus-4.6` on 2026-09-01. A retired ID can linger in shipped model
-lists (the 1.0.117 `copilot help config` list still shows `claude-sonnet-4.6`), so check the
+schedule — for example, `gpt-5-mini` and `gpt-5.4` retired on 2026-10-19,
+`claude-sonnet-4.6` / `claude-opus-4.6` on 2026-09-01, and Claude Opus 4.8 (fast mode) on
+2026-11-30. A retired ID can linger in shipped model lists (the 1.0.121 `copilot help config` list
+still shows `claude-sonnet-4.6` and `claude-opus-4.8-fast`), so check the
 published retirement schedule as well as `/model` before pinning an ID in an agent file or
 automation. A custom agent whose `model` cannot be honored **silently falls
 back to the session model** instead of failing, so a retired pin does not raise an error —
@@ -506,6 +507,15 @@ Behaviors worth knowing before you rely on it:
   built-in local proxy is active. Sandboxed commands receive the bundle through
   `NODE_EXTRA_CA_CERTS`, `SSL_CERT_FILE`, and similar variables; the built-in `web_fetch` tool and
   remote MCP servers do not. A listed CA can vouch for any destination, so add only CAs you trust.
+- **`COPILOT_ALLOW_PROCESS_SPAWN=0`**, set before Copilot starts (v1.0.118), stops its runtime from
+  launching child processes at all — shell commands, Git, and sandboxed commands. The runtime reads
+  it once, on its first launch attempt; it does not stop processes that are already running or
+  launches made by a host application. Use it for review sessions in which the Copilot runtime must
+not start new processes.
+- **On Windows, a sandboxed MCP server cannot start from a Microsoft Store (MSIX) app** under
+  `WindowsApps`, such as the Store `python` (v1.0.121 help). Point the server's `command` at a regular
+  install; setting `sandbox.sandboxMcpServers` to `false` instead takes every local MCP server out of
+  the sandbox.
 - An **enterprise policy can enforce the sandbox** as a floor; `--no-sandbox` is then overridden.
 - Repository, user, and plugin **command** hooks run **inside** the sandbox; machine-wide policy
   hooks always run on the host.

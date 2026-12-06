@@ -300,8 +300,10 @@ Then set `CONTEXT7_API_KEY` in your environment (or via `${CONTEXT7_API_KEY}` in
 | Tool | Purpose |
 |------|---------|
 | `resolve-library-id` | Map a library name to a Context7 ID (e.g. `/vercel/next.js`) |
-| `query-docs` | Fetch version-specific docs for a given library ID and question |
+| `query-docs` | Fetch docs for a library ID and question; pass the project's version in its `version` input |
 
+Since `@upstash/context7-mcp` 4.8.0 the version travels as its own `version` input to `query-docs`
+instead of as a suffix of the library ID, and `resolve-library-id` no longer lists versions.
 A requested version is a lookup target, not a strict pin. If that release is not indexed, the
 Context7 API still answers with the closest documentation it has — a matching tag, a newer release
 of the same line, or the library's current docs. Check the version note at the top of a text

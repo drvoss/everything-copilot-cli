@@ -157,6 +157,13 @@ version cannot be checked this way — pin it first. OCI images and MCPB bundles
 ecosystem; record them as unchecked rather than clean, and re-run the query periodically, because
 malicious releases are often reported after they were published.
 
+The official MCP Registry also checks OSV for malware advisories on npm, PyPI, NuGet, and Cargo
+packages when an entry is published or edited (registry v1.8.12 and later), with its own
+version-matching rules. Its default `report` mode logs a match and lets the request through, and
+the request also goes through when OSV cannot be reached; its daily sweep of listed entries only
+reports. A registry listing therefore still does not replace
+your own query for the version you pinned.
+
 ### 4-A. Static Content Pattern Scan
 
 Manifest hashing proves files did not drift; it says nothing about whether the *content* itself
@@ -283,6 +290,13 @@ the merge. For each instruction, skill, hook, or tool-config change:
 - Approve the exact revision and scope that will load, and re-approve if an import or path changes
 - Verify from a fresh session what actually loaded (`/skills`, `/mcp`, `/agent`, the hooks the
   session reports), not from the agent's own statement that it complied
+
+Folder trust is not that boundary for plugins: hooks from installed plugins and `--plugin-dir`
+plugins run even in a folder you have not trusted (Copilot CLI v1.0.119 restored this after a regression), so review a plugin's hooks before installing
+it. Copilot CLI v1.0.121 can also install marketplace plugins from HTTPS ZIP archives with optional
+SHA-256 verification — supply the digest, from a source you trust, whenever one is published,
+because without it nothing ties the archive to the bytes you reviewed, and a matching digest proves the bytes, not who
+published them.
 
 ### Cryptographic Provenance Verification
 

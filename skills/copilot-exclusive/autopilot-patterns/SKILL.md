@@ -131,6 +131,18 @@ v1.0.104: requests the review classifies as clearly safe proceed, and the rest s
 v1.0.78 note that the safety-judge model is selected automatically referred to the former
 `/allow-all auto` argument, which the current command reference no longer lists.
 
+That review can also skip confirmation for some Git writes in the session's repository: deletion of
+unchanged Git-tracked files and non-force pushes to eligible non-default branches (since v1.0.118),
+and eligible local commits that contain only edits made by Copilot's file tools in the current
+session (since v1.0.119). Since v1.0.119 an action that matches an explicit enterprise
+`permissions.ask` rule always goes to a person. Since v1.0.121, in plan mode a request to make
+changes is not taken as approval to proceed, and in every permission mode commands that create,
+modify, or delete Git branches or tags follow normal shell approval instead of being treated as
+read-only. When every commit or push must be confirmed by a person, switch the session to Manual
+Approval, or set `defaultPermissionMode: "manual"` before starting new sessions (an organization can
+make Assisted the default) and check that no saved approval or `--allow-tool` rule already covers
+those commands. To block pushes outright, use a rule such as `--deny-tool='shell(git push)'`.
+
 Autopilot remains selected after `task_complete` by default as of v1.0.76. Set
 `stayInAutopilot` to `false` when each completed task should return to interactive mode.
 
@@ -203,6 +215,14 @@ Values supplied to `--max-autopilot-continues` must be integers; reject computed
 fractional values before invocation. Also set an error budget for repeated permission denial or
 policy blocking (for example, stop after three consecutive failures) and decide where to record
 the diagnosis. Never retry an unattended denial indefinitely.
+
+If a run that already passed `--allow-all-tools` is denied, look past the tool grant: deny rules and
+managed policy still apply, `--assisted-approval` takes precedence over it when the review engages,
+and the flag does not cover paths or URLs. By default file access is limited to the working
+directory, the system temp directory, and `--add-dir` paths, so a brief or output file elsewhere is
+denied. Check path and URL permissions, `--assisted-approval`, explicit `--deny-tool` rules, and
+managed policy, and keep the CLI's own denial text in the record instead of re-dispatching with
+broader flags.
 
 Consecutive failures are not the only loop signal: also stop and escalate when the same normalized
 error keeps coming back, or when two fixes alternate (fix A causes error B, fix B brings back

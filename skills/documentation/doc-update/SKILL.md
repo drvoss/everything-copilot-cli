@@ -59,7 +59,11 @@ still describe old behavior, and code committed later may not touch what the doc
 ```powershell
 $code = git log -1 --format=%H -- src/rate-limiter.js
 $doc  = git log -1 --format=%H -- docs/rate-limiter.md
+$shallow = git rev-parse --git-path shallow
 if (-not $code -or -not $doc) { "no order: one of the files has no commits" }
+elseif ((Test-Path $shallow) -and (Get-Content $shallow | Where-Object { $_ -eq $code -or $_ -eq $doc })) {
+  'no order: shallow boundary commit, older history was not fetched'
+}
 elseif ($code -eq $doc) { 'changed together in one commit' }
 else {
   git merge-base --is-ancestor $doc $code
@@ -71,8 +75,14 @@ else {
 }
 ```
 
-A shallow clone, a rebase, or commits on different branches can leave the two unordered. Whatever the
-output, compare what the doc says with what the code does before calling it current.
+A rebase, commits on different branches, or a pair cut apart by a shallow clone can leave the two
+unordered. A shallow clone fails quietly at its boundary: Git treats the oldest fetched commit as a
+root, so every path last changed below the cut resolves to that commit and two such files look
+"changed together". The check above reports that case. A clone can have several boundaries, and an
+ancestry check that runs into one can also come back inconclusive; in either case fetch the missing
+history before deciding the order. CI checkouts are often shallow — run `git fetch --unshallow` when the
+answer matters. Whatever the output, compare what the doc says with what the code does before
+calling it current.
 
 Use the `explore` agent for deeper analysis:
 

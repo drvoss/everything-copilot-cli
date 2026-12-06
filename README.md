@@ -14,7 +14,7 @@
   <a href="#"><img src="docs/images/badge-copilot-cli-ready.svg" alt="Copilot CLI Ready" /></a>
   <a href="#"><img src="docs/images/badge-models.svg" alt="20+ Models" /></a>
   <a href="#"><img src="docs/images/badge-agents.svg" alt="8 Agents" /></a>
-  <a href="#"><img src="docs/images/badge-skills.svg" alt="115 Skills" /></a>
+  <a href="#"><img src="docs/images/badge-skills.svg" alt="117 Skills" /></a>
   <a href="https://skills.sh/drvoss/everything-copilot-cli"><img src="https://skills.sh/b/drvoss/everything-copilot-cli" alt="skills.sh installs" /></a>
   <a href="#multi-ai-orchestration-"><img src="docs/images/badge-multi-ai.svg" alt="Multi-AI Orchestrator" /></a>
 </p>
@@ -153,6 +153,10 @@ into the project's `.github/skills` when `--project` is passed; a directory sour
 as a skill source instead of being copied, so `--project` does not apply to it. The older
 `copilot plugins install/remove --skill` form and its `--scope` flag were retired in Copilot CLI
 v1.0.85.
+Since v1.0.121, `copilot skill remove NAME` also deletes project skills that `copilot skill list`
+shows, including those in `.agents/skills`, `.claude/skills`, and the current directory's
+`.github/skills` —
+check the source path in `copilot skill list` before removing a name that several sources share.
 Copilot also supports marketplace management and per-resource enable/disable controls; see the [plugin and marketplace lifecycle guide](guides/copilot-exclusive-features.md#plugin-and-marketplace-lifecycle).
 
 Then open a terminal and start using Copilot CLI with the installed agents, skills, and rules:
@@ -198,7 +202,7 @@ claude plugin install everything-copilot-cli@everything-copilot-cli
 
 We checked this on Claude Code 2.1.311 (Windows 11): all 109 skills (the count at the time) install and run, both with a slash command such as `/everything-copilot-cli:stack-detector` and when Claude picks a skill on its own. Plugin skill names carry the plugin prefix, so installing `copilot-native-workflows` next to the full collection does not clash in Claude Code.
 
-Which plugin to install: the full collection (`everything-copilot-cli`, 115 skills) or the focused bundle (`copilot-native-workflows`, 9 skills). If you install both, Claude picked the full collection's copy of a same-named skill when we let it choose. To update, run `claude plugin update everything-copilot-cli@everything-copilot-cli` and restart Claude Code; both plugins are at version 0.1.1.
+Which plugin to install: the full collection (`everything-copilot-cli`, 117 skills) or the focused bundle (`copilot-native-workflows`, 9 skills). If you install both, Claude picked the full collection's copy of a same-named skill when we let it choose. To update, run `claude plugin update everything-copilot-cli@everything-copilot-cli` and restart Claude Code; both plugins are at version 0.1.1.
 
 Two things to know:
 
@@ -230,7 +234,7 @@ Whether plugin skills show up in the `/` slash list is not verified; ask for the
 
 A marketplace registration is pinned to the commit it was added at, and `marketplace update` only refreshes the index time. To pick up a newer commit, run `cursor-agent plugin marketplace remove everything-copilot-cli`, then `marketplace add drvoss/everything-copilot-cli` again without `--git-ref`.
 
-Which plugin to install: the marketplace lists the full collection (115 skills) and the focused bundle `copilot-native-workflows` (9 skills). Install one of them.
+Which plugin to install: the marketplace lists the full collection (117 skills) and the focused bundle `copilot-native-workflows` (9 skills). Install one of them.
 
 Good to know:
 
@@ -270,9 +274,9 @@ everything-copilot-cli/
 │   ├── doc-updater.md
 │   └── refactor-cleaner.md
 │
-├── skills/                        # Reusable workflow skills (115 total)
+├── skills/                        # Reusable workflow skills (117 total)
 │   ├── copilot-exclusive/         #   ★ Copilot-only skills (26)
-│   ├── development/               #   Dev skills (28)
+│   ├── development/               #   Dev skills (30)
 │   ├── documentation/             #   Doc skills (6)
 │   ├── security/                  #   Security skills (13)
 │   ├── testing/                   #   Test skills (7)
@@ -333,7 +337,7 @@ Pre-configured agent definitions — each with a specific role, system prompt, a
 | **doc-updater** | Keeps documentation in sync with code changes |
 | **refactor-cleaner** | Identifies and executes safe refactoring opportunities |
 
-### Skills (115 Total · 8 Categories)
+### Skills (117 Total · 8 Categories)
 
 Reusable, composable workflows organized by category. All follow the [agentskills.io](https://agentskills.io) spec.
 
@@ -374,13 +378,15 @@ Skills that leverage capabilities unique to GitHub Copilot CLI:
 </details>
 
 <details>
-<summary><strong>Development Skills (28)</strong></summary>
+<summary><strong>Development Skills (30)</strong></summary>
 
 | Skill | Description |
 |-------|-------------|
 | `api-and-interface-design` | Define public APIs, CLIs, webhooks, or SDK contracts before implementation |
+| `design-reference-extraction` | Measure a reference page into named design tokens (values read from a screenshot are marked inferred), prove them with a specimen page, then write DESIGN.md |
 | `design-to-code` | Turn a Figma frame, screenshot, or handoff into production UI with existing tokens and components, compared at every breakpoint |
 | `go-runtime-debugging` | Diagnose Go panics, hangs, deadlocks, goroutine or memory leaks, and races with -race, goroutine dumps, pprof, traces, and Delve |
+| `kubernetes-maintenance-preflight` | Read-only preflight before draining a Kubernetes node: pod classes, PodDisruptionBudget allowance, ready endpoints elsewhere, go/no-go record |
 | `tdd-workflow` | Red → Green → Refactor cycle |
 | `code-review` | Structured review with severity levels |
 | `cpp-debugging` | Use when a C++ failure involves memory lifetime, undefined behavior, native crashes, or debugger-only state — debug with symbols, sanitizers, and platform-native debuggers before patching symptoms |
@@ -433,7 +439,7 @@ Skills that leverage capabilities unique to GitHub Copilot CLI:
 
 | Skill | Description |
 |-------|-------------|
-| `agent-owasp-check` | Audit an AI agent system against the OWASP Agentic Security Initiative Top 10 |
+| `agent-owasp-check` | Audit an AI agent system against the OWASP Top 10 for Agentic Applications |
 | `agent-governance` | Add policy controls, approval gates, trust scoring, and append-only audit trails to agent systems |
 | `agent-supply-chain` | Verify integrity manifests, detect tampering, and enforce promotion gates for agent plugins and MCP bundles |
 | `container-hardening` | Harden Dockerfiles and OCI images: digest-pinned base, multi-stage build, non-root user, no secrets in layers, image scan, least-privilege smoke run |

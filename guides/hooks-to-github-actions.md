@@ -191,6 +191,17 @@ validation rather than pre-execution declarative filtering.
 - **Claude Code hooks with an empty matcher run for every matching event** (v1.0.115) and no
   longer stop the other repository hooks and settings from loading.
 
+### Hook behavior in CLI v1.0.118–v1.0.121 (changelog checked 2026-12-06)
+
+- **Folder trust gates repository hooks, not plugin hooks.** v1.0.119 restored the behavior in which
+  hooks from installed plugins and from `--plugin-dir` plugins run in a folder you have not trusted; hooks in the
+  repository still wait for folder trust. Review a plugin's hooks before you install it instead of
+  counting on an untrusted folder to keep them off.
+- **`COPILOT_HOOK_DIR` is the folder of the file that defines the hook**, so a hook can call a script
+  next to it: `"$COPILOT_HOOK_DIR/check.sh"` in bash or
+  `& (Join-Path $env:COPILOT_HOOK_DIR 'check.ps1')` in PowerShell. Since v1.0.118 the CLI supplies
+  that value even when the global `env` setting defines a variable with the same name.
+
 ### Direct hook mapping (Claude Code → Copilot CLI)
 
 | Claude Code hook | Copilot CLI native hook | Notes |

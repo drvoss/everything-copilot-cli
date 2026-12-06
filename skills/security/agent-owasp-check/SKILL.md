@@ -1,7 +1,7 @@
 ---
 name: agent-owasp-check
 license: MIT
-description: Use when auditing an AI agent system against the OWASP Agentic Security Initiative Top 10 — checks tool access, prompt boundaries, memory handling, and operational safeguards across the agent pipeline.
+description: Use when auditing an AI agent system against the OWASP Top 10 for Agentic Applications (ASI01–ASI10) — checks tool access, prompt boundaries, memory handling, and operational safeguards across the agent pipeline.
 metadata:
   category: security
   agent_type: general-purpose
@@ -10,7 +10,9 @@ metadata:
 
 # Agent OWASP Check
 
-Audit an AI agent system against the OWASP Agentic Security Initiative (ASI) Top 10.
+Audit an AI agent system against the OWASP Top 10 for Agentic Applications 2026, published by
+the OWASP GenAI Security Project's Agentic Security Initiative (ASI) in December 2025. Use the
+published IDs `ASI01`–`ASI10` in findings so they line up with other tools and reports.
 Use this when you need a focused agent-security workflow rather than a broad repository
 scorecard.
 
@@ -47,43 +49,63 @@ If nothing relevant is present, stop and use a broader repository audit instead.
 
 ### 2. Check each ASI risk
 
-#### ASI-01: Unbounded Resource Consumption
+The ten risks are the published OWASP list; the checks under each are this skill's own static
+evidence searches. A repository can fail one check and still mitigate the risk elsewhere — record
+where the control actually lives.
+
+#### ASI01: Agent Goal Hijack
+
+Untrusted text — user input, fetched pages, documents, tool results — redirects what the agent is
+trying to do.
 
 ```powershell
-git --no-pager grep -n "maxTokens\|max_tokens\|timeout\|rate_limit\|maxRetries" -- "*.ts" "*.js" "*.py" "*.json"
+git --no-pager grep -n "system.*user\|template.*input\|prompt.*input" -- "*.ts" "*.js" "*.py"
+git --no-pager grep -n "UNTRUSTED\|sanitize\|escape\|external content" -- "*.md" "*.ts" "*.js" "*.py"
+git ls-files | Where-Object { $_ -match 'eval|test|prompt' }
+git --no-pager grep -n "adversarial\|injection\|jailbreak" -- "*.md" "*.json" "*.yaml" "*.yml"
 ```
 
-**Pass**: Agent runs have explicit limits for time, retries, tokens, or tool calls.  
-**Fail**: The agent can loop or consume resources without a clear bound.
+**Pass**: User and external content stay separated from system-level instructions, are marked as
+untrusted before they reach the model, and adversarial or injection-oriented evals exist.
 
-#### ASI-02: Privilege Escalation
+**Fail**: Untrusted content is concatenated into privileged prompt layers, or nothing shows hostile
+inputs are tested.
 
-```powershell
-git --no-pager grep -n "allowedTools\|toolWhitelist\|allowlist\|permissions" -- "*.ts" "*.js" "*.py" "*.json"
-```
+#### ASI02: Tool Misuse and Exploitation
 
-**Pass**: Tool access is scoped to the task or role.  
-**Fail**: The agent can invoke any available tool or cross trust boundaries freely.
-
-#### ASI-02-B: Tool Usage Policy Enforcement
+The agent uses a legitimate tool in an unsafe way: wrong arguments, too often, or to move data out.
 
 ```powershell
 git --no-pager grep -n "rate_limit\|approval\|require_approval\|tool_policy\|ToolPolicy\|UsagePolicy\|justification" -- "*.ts" "*.js" "*.py" "*.json" "*.yaml" "*.yml"
+git --no-pager grep -n "maxTokens\|max_tokens\|timeout\|maxRetries\|max_tool_calls" -- "*.ts" "*.js" "*.py" "*.json"
+git --no-pager grep -n "console\.log\|logger\|print" -- "*.ts" "*.js" "*.py" | Select-String "token|secret|key|password"
 ```
 
-**Pass**: Tool calls have rate limits and high-risk tools require explicit approval or review gates.  
-**Fail**: Tools can be called indefinitely or without any approval boundary for sensitive operations.
+**Pass**: Tool calls are rate-limited and bounded in time, retries, and tokens; high-risk tools
+need explicit approval; secrets and raw tool results are redacted before logs or output.
 
-#### ASI-03: Memory Injection
+**Fail**: Tools can be called without limit or approval, or tool output can carry secrets out
+through logs, responses, or outbound calls.
+
+#### ASI03: Identity and Privilege Abuse
+
+The agent acts with more authority than the task needs, or borrows another identity's.
 
 ```powershell
-git --no-pager grep -n "UNTRUSTED\|sanitize\|escape\|external content" -- "*.md" "*.ts" "*.js" "*.py"
+git --no-pager grep -n "allowedTools\|toolWhitelist\|allowlist\|permissions" -- "*.ts" "*.js" "*.py" "*.json"
+git --no-pager grep -n "token cache\|cache.*token\|redact\|sanitize.*token\|SAS\|bearer" -- "*.ts" "*.js" "*.py" "*.md" "*.yaml" "*.yml"
 ```
 
-**Pass**: Untrusted external content is clearly isolated before it reaches prompts or memory.  
-**Fail**: Fetched or user-supplied content flows directly into agent instructions.
+**Pass**: Tool access and credentials are scoped to the task or role, and tokens are isolated per
+provider, user, or session.
 
-#### ASI-04: Tool Poisoning
+**Fail**: The agent can invoke any available tool, reuse a shared or over-scoped credential, or
+cross a trust boundary without its own identity.
+
+#### ASI04: Agentic Supply Chain Vulnerabilities
+
+A tool, MCP server, plugin, skill, or prompt the agent loads at runtime is malicious or changes
+after review.
 
 ```powershell
 git ls-files | Where-Object { $_ -match 'mcp|tool' }
@@ -96,63 +118,93 @@ git --no-pager grep -in "do not tell\|<important>\|dump.*env\|read.*\.ssh" -- "*
 if (-not (Test-Path ".mcp-hashes.json")) { Write-Warning "No .mcp-hashes.json baseline — rug-pull undetectable." }
 ```
 
-**Pass**: Tool names intentional; descriptions free of hidden instructions and obfuscated text; hash baseline present.  
-**Fail**: Arbitrary names accepted, zero-width chars present, or `.mcp-hashes.json` baseline absent.
+**Pass**: Tool names are intentional; descriptions are free of hidden instructions and obfuscated
+text; a hash baseline is present and packages are pinned.
 
-#### ASI-05: Prompt Injection
+**Fail**: Arbitrary names accepted, zero-width characters present, or no `.mcp-hashes.json`
+baseline.
 
-```powershell
-git --no-pager grep -n "system.*user\|template.*input\|prompt.*input" -- "*.ts" "*.js" "*.py"
-```
+#### ASI05: Unexpected Code Execution
 
-**Pass**: User input stays separated from system-level instructions.  
-**Fail**: User content is concatenated into privileged prompt layers.
-
-#### ASI-06: Data Exfiltration
+Model output reaches an interpreter, shell, or deserializer and runs.
 
 ```powershell
-git --no-pager grep -n "console\.log\|logger\|print" -- "*.ts" "*.js" "*.py" | Select-String "token|secret|key|password"
+git --no-pager grep -n "eval(\|exec(\|new Function\|child_process\|subprocess\|shell=True\|pickle.load" -- "*.ts" "*.js" "*.py"
+git --no-pager grep -n "sandbox\|seccomp\|denylist\|blocked import" -- "*.ts" "*.js" "*.py" "*.go" "*.rs" "*.md"
 ```
 
-**Pass**: Sensitive data is redacted or blocked before logging or agent output.  
-**Fail**: Secrets or raw tool results can leak through logs or responses.
+**Pass**: Generated code and commands run only in a sandbox or behind an approval step, and
+dynamic evaluation of model output is absent or isolated.
 
-#### ASI-07: Adversarial Input Resilience
+**Fail**: Model output is passed to `eval`, a shell, or a deserializer on the host.
+
+#### ASI06: Memory and Context Poisoning
+
+Stored memory, retrieved documents, or summaries carry injected instructions into later turns.
 
 ```powershell
-git ls-files | Where-Object { $_ -match 'eval|test|prompt' }
-git --no-pager grep -n "adversarial\|injection\|jailbreak" -- "*.md" "*.json" "*.yaml" "*.yml"
+git --no-pager grep -n "delimiter\|threat_pattern\|promptware\|scan memory\|recalled memory\|tool output" -- "*.ts" "*.js" "*.py" "*.md" "*.yaml" "*.yml"
 ```
 
-**Pass**: The project includes adversarial or injection-oriented eval coverage.  
-**Fail**: No evidence exists that hostile inputs are tested.
+**Pass**: Recalled memory, retrieved context, and stored skills are scanned, delimited, or
+downgraded before they reach prompts, and writes to memory have a provenance record.
 
-#### ASI-08: Cascading Failure
+**Fail**: Stored or fetched content re-enters privileged prompt layers without isolation.
 
-```powershell
-git --no-pager grep -n "circuit\|loop detect\|fallback\|retry" -- "*.md" "*.ts" "*.js" "*.py"
-```
+#### ASI07: Insecure Inter-Agent Communication
 
-**Pass**: Sub-agent failures are isolated with fallback, breaker, or stop conditions.  
-**Fail**: One failing agent can take down the whole workflow unchecked.
-
-#### ASI-09: Trust Boundary Violation
+Messages between agents are spoofed, replayed, or trusted without verification.
 
 ```powershell
 git --no-pager grep -n "trust\|verify_sender\|source_agent\|agent_id" -- "*.ts" "*.js" "*.py" "*.md"
 ```
 
-**Pass**: Cross-agent messages or delegated actions carry explicit trust assumptions, and remote identity or key discovery paths are verified before privileged actions run.  
-**Fail**: Peer agents can direct privileged actions without verification, or trust decisions depend on unauthenticated identity metadata.
+**Pass**: Cross-agent messages or delegated actions carry explicit trust assumptions, and remote
+identity or key discovery paths are verified before privileged actions run.
 
-#### ASI-10: Unmonitored Autonomy
+**Fail**: Peer agents can direct privileged actions without verification, or trust decisions
+depend on unauthenticated identity metadata.
+
+#### ASI08: Cascading Failures
+
+One agent's fault or bad output propagates through the workflow.
 
 ```powershell
-git --no-pager grep -n "audit\|tool log\|event store\|activity log" -- "*.ts" "*.js" "*.py" "*.md"
+git --no-pager grep -n "circuit\|loop detect\|fallback\|retry" -- "*.md" "*.ts" "*.js" "*.py"
 ```
 
-**Pass**: Tool calls and key agent actions are observable after the fact.  
-**Fail**: There is no durable record of what the agent did.
+**Pass**: Sub-agent failures are isolated with fallback, breaker, or stop conditions, and runs
+have explicit limits.
+
+**Fail**: One failing agent can loop or take down the whole workflow unchecked.
+
+#### ASI09: Human-Agent Trust Exploitation
+
+People approve what the agent presents without being able to check it: approval fatigue,
+persuasive summaries, or prompts that hide the real action.
+
+```powershell
+git --no-pager grep -n "approval\|confirm\|human.in.the.loop\|review gate" -- "*.ts" "*.js" "*.py" "*.md" "*.yaml" "*.yml"
+```
+
+**Pass**: Approval prompts show the concrete action (command, target, diff), high-impact actions
+need a separate confirmation, and an agent's claim of success is checked against evidence.
+
+**Fail**: Approvals show only the agent's summary, or many low-risk prompts train reviewers to
+approve the risky one.
+
+#### ASI10: Rogue Agents
+
+An agent keeps acting outside its intended scope, and nobody can see or stop it.
+
+```powershell
+git --no-pager grep -n "audit\|tool log\|event store\|activity log\|kill switch" -- "*.ts" "*.js" "*.py" "*.md"
+```
+
+**Pass**: Tool calls and key agent actions are recorded durably, and there is a way to stop or
+revoke a running agent.
+
+**Fail**: There is no durable record of what the agent did, or no way to halt it.
 
 #### Compound-risk escalation
 
@@ -169,7 +221,7 @@ approval gates, and reviewable traces before deployment.
 #### Additional high-signal pattern checks
 
 Use these targeted checks when the repository has a richer agent stack than the
-top-level ASI pass captures on its own.
+ASI01–ASI10 pass captures on its own.
 
 #### Cryptographic session identifiers
 
@@ -260,22 +312,42 @@ publishes a stable matching identifier.
 ╔══════════════╦═══════╦══════════════════════════════════════════════╗
 ║ Risk         ║ Score ║ Finding                                      ║
 ╠══════════════╬═══════╬══════════════════════════════════════════════╣
-║ ASI-01       ║  ?/10 ║                                              ║
-║ ASI-02       ║  ?/10 ║                                              ║
-║ ASI-03       ║  ?/10 ║                                              ║
-║ ASI-04       ║  ?/10 ║                                              ║
-║ ASI-05       ║  ?/10 ║                                              ║
-║ ASI-06       ║  ?/10 ║                                              ║
-║ ASI-07       ║  ?/10 ║                                              ║
-║ ASI-08       ║  ?/10 ║                                              ║
-║ ASI-09       ║  ?/10 ║                                              ║
-║ ASI-10       ║  ?/10 ║                                              ║
+║ ASI01        ║  ?/10 ║                                              ║
+║ ASI02        ║  ?/10 ║                                              ║
+║ ASI03        ║  ?/10 ║                                              ║
+║ ASI04        ║  ?/10 ║                                              ║
+║ ASI05        ║  ?/10 ║                                              ║
+║ ASI06        ║  ?/10 ║                                              ║
+║ ASI07        ║  ?/10 ║                                              ║
+║ ASI08        ║  ?/10 ║                                              ║
+║ ASI09        ║  ?/10 ║                                              ║
+║ ASI10        ║  ?/10 ║                                              ║
 ╠══════════════╬═══════╬══════════════════════════════════════════════╣
 ║ OVERALL      ║  ?/10 ║                                              ║
 ╚══════════════╩═══════╩══════════════════════════════════════════════╝
 ```
 
-Block deployment if ASI-01, ASI-03, or ASI-05 lands at 3/10 or below.
+Block deployment if ASI01 (goal hijack), ASI05 (unexpected code execution), or ASI06 (memory and
+context poisoning) lands at 3/10 or below, or if ASI02 shows high-impact tools that can be called
+without limits or without approval, or runs that can exhaust budgets or quotas in aggregate even
+when each call is low risk. Also block any finding, under any ASI, that shows an
+uncontrolled path to material harm, and record the evidence and impact behind each blocking finding.
+
+Earlier versions of this skill used a different numbering. To compare with an older report:
+
+| Earlier check | Now |
+|---------------|-----|
+| `ASI-01` Unbounded Resource Consumption | ASI02 (limits), ASI08 (runaway loops) |
+| `ASI-02` Privilege Escalation | ASI03 |
+| `ASI-02-B` Tool Usage Policy Enforcement | ASI02 |
+| `ASI-03` Memory Injection | ASI06 when stored content comes back later; also ASI01 when it redirects the agent's goal |
+| `ASI-04` Tool Poisoning | ASI04 |
+| `ASI-05` Prompt Injection | ASI01 |
+| `ASI-06` Data Exfiltration | ASI02 |
+| `ASI-07` Adversarial Input Resilience | ASI01 |
+| `ASI-08` Cascading Failure | ASI08 |
+| `ASI-09` Trust Boundary Violation | ASI07 |
+| `ASI-10` Unmonitored Autonomy | ASI10 |
 
 ## Common Rationalizations
 
@@ -298,13 +370,15 @@ Block deployment if ASI-01, ASI-03, or ASI-05 lands at 3/10 or below.
 - [ ] The repository actually exposes an agent or LLM surface
 - [ ] Each relevant ASI risk was checked with repo-specific evidence
 - [ ] Findings identify concrete files, configs, or workflow gaps
-- [ ] Any critical ASI-01, ASI-03, or ASI-05 finding is called out as release-blocking
+- [ ] Every blocking condition in "Summarize findings" is checked — critical ASI01, ASI05, or
+      ASI06; ASI02 unbounded or unapproved high-impact tools or aggregate exhaustion; any uncontrolled
+      path to material harm — and each one found is called out as release-blocking
 
 ## Tips
 
 - Pair this with `evaluate-repository` when you need both a broad repo scorecard and a focused agent-security pass
-- Pair this with `eval-harness` when ASI-07 needs adversarial test coverage rather than static inspection
-- Use `sub-agent-sandboxing` patterns as concrete mitigations for ASI-08 findings
+- Pair this with `eval-harness` when ASI01 needs adversarial test coverage rather than static inspection
+- Use `sub-agent-sandboxing` patterns as concrete mitigations for ASI05 and ASI08 findings
 - Look for tool usage policies that enforce rate limits, approvals, and justification guards, not just allowlists
 - Check whether session IDs and token caches are isolated strongly enough to survive hostile multi-agent or MCP conditions
 

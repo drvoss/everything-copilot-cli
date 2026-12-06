@@ -14,7 +14,7 @@
   <a href="#"><img src="docs/images/badge-copilot-cli-ready.svg" alt="Copilot CLI Ready" /></a>
   <a href="#"><img src="docs/images/badge-models.svg" alt="20+ Models" /></a>
   <a href="#"><img src="docs/images/badge-agents.svg" alt="8 Agents" /></a>
-  <a href="#"><img src="docs/images/badge-skills.svg" alt="115 Skills" /></a>
+  <a href="#"><img src="docs/images/badge-skills.svg" alt="117 Skills" /></a>
   <a href="https://skills.sh/drvoss/everything-copilot-cli"><img src="https://skills.sh/b/drvoss/everything-copilot-cli" alt="skills.sh installs" /></a>
   <a href="#multi-ai-orchestration-"><img src="docs/images/badge-multi-ai.svg" alt="Multi-AI Orchestrator" /></a>
 </p>
@@ -152,6 +152,9 @@ CLI에서 skill을 하나씩 추가/제거하려면 `copilot skill add/remove`�
 반면 디렉터리를 주면 복사하지 않고 **skill 소스로 등록**하므로 `--project`가 적용되지 않습니다.
 구 형식 `copilot plugins install/remove --skill`과 `--scope` 플래그는 Copilot CLI v1.0.85에서
 퇴역했습니다.
+v1.0.121부터 `copilot skill remove NAME`은 `copilot skill list`에 보이는 프로젝트 skill도 지웁니다.
+`.agents/skills`·`.claude/skills`와 현재 디렉터리의 `.github/skills`에 있는 skill이 여기에 포함됩니다.
+여러 소스에 같은 이름이 있으면 지우기 전에 `copilot skill list`에서 경로를 확인하세요.
 Copilot은 marketplace 관리와 리소스별 활성화/비활성화도 지원합니다. 자세한 내용은 [plugin 및 marketplace 생명주기 가이드](guides/copilot-exclusive-features.md#plugin-and-marketplace-lifecycle)를 참고하세요.
 
 이제 프로젝트에 설치한 에이전트, 스킬, 규칙과 함께 Copilot CLI를 사용해보세요:
@@ -197,7 +200,7 @@ claude plugin install everything-copilot-cli@everything-copilot-cli
 
 Claude Code 2.1.311(Windows 11)에서 확인했습니다. 당시 109개 스킬이 모두 설치되어 실행되고, `/everything-copilot-cli:stack-detector` 같은 슬래시 호출과 Claude가 스스로 고르는 자동 호출이 모두 동작합니다. 플러그인 스킬 이름에는 플러그인 접두사가 붙으므로, 전체 컬렉션과 `copilot-native-workflows`를 함께 설치해도 Claude Code에서는 충돌하지 않습니다.
 
-어떤 플러그인을 설치할까요? 전체 컬렉션(`everything-copilot-cli`, 스킬 115개)과 집중 번들(`copilot-native-workflows`, 스킬 9개) 중에서 고르면 됩니다. 둘 다 설치하면 Claude가 직접 고를 때 이름이 같은 스킬은 전체 컬렉션 쪽이 선택됐습니다. 갱신은 `claude plugin update everything-copilot-cli@everything-copilot-cli`를 실행하고 Claude Code를 다시 시작하세요. 두 플러그인 모두 버전은 0.1.1입니다.
+어떤 플러그인을 설치할까요? 전체 컬렉션(`everything-copilot-cli`, 스킬 117개)과 집중 번들(`copilot-native-workflows`, 스킬 9개) 중에서 고르면 됩니다. 둘 다 설치하면 Claude가 직접 고를 때 이름이 같은 스킬은 전체 컬렉션 쪽이 선택됐습니다. 갱신은 `claude plugin update everything-copilot-cli@everything-copilot-cli`를 실행하고 Claude Code를 다시 시작하세요. 두 플러그인 모두 버전은 0.1.1입니다.
 
 알아 두실 점이 두 가지 있습니다.
 
@@ -227,7 +230,7 @@ Cursor는 우리 `.claude-plugin/marketplace.json`도 읽습니다. `cursor-agen
 
 마켓플레이스 등록은 추가한 시점의 커밋에 고정되며, `marketplace update`는 인덱싱 시각만 갱신합니다. 새 커밋을 받으려면 `cursor-agent plugin marketplace remove everything-copilot-cli`를 실행한 뒤 `--git-ref` 없이 `marketplace add drvoss/everything-copilot-cli`를 다시 실행하세요.
 
-어떤 플러그인을 설치할까요? 마켓플레이스에는 전체 컬렉션(스킬 115개)과 집중 번들 `copilot-native-workflows`(스킬 9개)가 있으며, 둘 중 하나를 설치하면 됩니다.
+어떤 플러그인을 설치할까요? 마켓플레이스에는 전체 컬렉션(스킬 117개)과 집중 번들 `copilot-native-workflows`(스킬 9개)가 있으며, 둘 중 하나를 설치하면 됩니다.
 
 알아 두실 점:
 
@@ -267,9 +270,9 @@ everything-copilot-cli/
 │   ├── doc-updater.md
 │   └── refactor-cleaner.md
 │
-├── skills/                        # 재사용 가능한 워크플로우 스킬 (115개)
+├── skills/                        # 재사용 가능한 워크플로우 스킬 (117개)
 │   ├── copilot-exclusive/         #   ★ Copilot 전용 스킬 (26개)
-│   ├── development/               #   개발 스킬 (28개)
+│   ├── development/               #   개발 스킬 (30개)
 │   ├── documentation/             #   문서화 스킬 (6개)
 │   ├── security/                  #   보안 스킬 (13개)
 │   ├── testing/                   #   테스팅 스킬 (7개)
@@ -330,7 +333,7 @@ everything-copilot-cli/
 | **doc-updater** | 코드 변경에 맞춰 문서를 동기화 |
 | **refactor-cleaner** | 안전한 리팩토링 기회를 식별하고 실행 |
 
-### 스킬 (총 115개 · 8개 카테고리)
+### 스킬 (총 117개 · 8개 카테고리)
 
 에이전트가 호출할 수 있는 재사용 가능하고 조합 가능한 워크플로우입니다. 모두 [agentskills.io](https://agentskills.io) 스펙을 따릅니다.
 
@@ -371,13 +374,15 @@ GitHub Copilot CLI 고유 기능을 활용하는 스킬입니다:
 </details>
 
 <details>
-<summary><strong>개발 스킬 (28개)</strong></summary>
+<summary><strong>개발 스킬 (30개)</strong></summary>
 
 | 스킬 | 설명 |
 |------|------|
 | `api-and-interface-design` | 공개 API/CLI/webhook/SDK 계약을 구현 전에 먼저 정의 |
+| `design-reference-extraction` | 레퍼런스 페이지를 실측해(스크린샷에서 읽은 값은 추정으로 표시) 디자인 토큰으로 정리하고, 검증용 샘플 페이지로 재측정해 확인한 뒤 `DESIGN.md`로 기록 |
 | `design-to-code` | Figma 프레임·스크린샷·핸드오프를 기존 토큰과 컴포넌트로 실제 UI 로 구현하고 브레이크포인트마다 시안과 대조 |
 | `go-runtime-debugging` | Go 의 panic·hang·deadlock·goroutine/메모리 누수·data race 를 -race·goroutine 덤프·pprof·trace·Delve 로 진단 |
+| `kubernetes-maintenance-preflight` | Kubernetes 노드 drain 전 읽기 전용 사전 점검: 파드 분류, PodDisruptionBudget 허용치, 다른 노드의 ready 엔드포인트, go/no-go 기록 |
 | `tdd-workflow` | Red → Green → Refactor 사이클 |
 | `code-review` | 심각도 수준이 포함된 구조화된 코드 리뷰 |
 | `cpp-debugging` | C++ 오류가 객체 수명, 정의되지 않은 동작, 네이티브 크래시, 디버거에서만 드러나는 상태를 포함할 때 심볼, sanitizer, 플랫폼별 디버거로 증상을 패치하기 전에 원인을 추적 |
@@ -430,7 +435,7 @@ GitHub Copilot CLI 고유 기능을 활용하는 스킬입니다:
 
 | 스킬 | 설명 |
 |------|------|
-| `agent-owasp-check` | AI 에이전트 시스템을 OWASP Agentic Security Initiative Top 10 기준으로 점검 |
+| `agent-owasp-check` | AI 에이전트 시스템을 OWASP Top 10 for Agentic Applications 기준으로 점검 |
 | `agent-governance` | AI 에이전트 시스템에 정책 제어, 승인 게이트, 신뢰 점수, append-only 감사 추적을 추가 |
 | `agent-supply-chain` | 에이전트 플러그인과 MCP 번들의 무결성 매니페스트를 검증하고 변조 탐지 및 승격 게이트를 적용 |
 | `container-hardening` | Dockerfile·OCI 이미지 강화: digest 고정 베이스, 멀티스테이지, non-root 실행, 레이어에 시크릿 금지, 이미지 스캔, 최소 권한 기동 확인 |

@@ -14,7 +14,7 @@
   <a href="#"><img src="docs/images/badge-copilot-cli-ready.svg" alt="Copilot CLI Ready" /></a>
   <a href="#"><img src="docs/images/badge-models.svg" alt="20+ Models" /></a>
   <a href="#"><img src="docs/images/badge-agents.svg" alt="8 Agents" /></a>
-  <a href="#"><img src="docs/images/badge-skills.svg" alt="115 Skills" /></a>
+  <a href="#"><img src="docs/images/badge-skills.svg" alt="117 Skills" /></a>
   <a href="https://skills.sh/drvoss/everything-copilot-cli"><img src="https://skills.sh/b/drvoss/everything-copilot-cli" alt="skills.sh installs" /></a>
   <a href="#多ai协同编排-"><img src="docs/images/badge-multi-ai.svg" alt="Multi-AI Orchestrator" /></a>
 </p>
@@ -151,6 +151,9 @@ copilot skill remove fix-build-errors
 **复制**到 `~/.copilot/skills/<name>/SKILL.md`，加上 `--project` 则复制到项目的 `.github/skills`；
 传入目录时不会复制，而是**注册为 skill 来源**，因此 `--project` 不适用。旧形式
 `copilot plugins install/remove --skill` 及其 `--scope` 参数已在 Copilot CLI v1.0.85 中退役。
+自 v1.0.121 起，`copilot skill remove NAME` 也会删除 `copilot skill list` 中显示的项目 skill，
+包括 `.agents/skills`、`.claude/skills` 和当前目录的 `.github/skills` 中的 skill。若多个来源有同名 skill，
+删除前请先在 `copilot skill list` 中确认路径。
 Copilot 还支持 marketplace 管理以及按资源启用或禁用；详情请参阅 [plugin 与 marketplace 生命周期指南](guides/copilot-exclusive-features.md#plugin-and-marketplace-lifecycle)。
 
 随后打开终端，开始使用安装到项目中的 agent、skill 与规则：
@@ -196,7 +199,7 @@ claude plugin install everything-copilot-cli@everything-copilot-cli
 
 我们在 Claude Code 2.1.311（Windows 11）上做了验证：当时的 109 个技能全部可以安装并运行，既支持 `/everything-copilot-cli:stack-detector` 这样的斜杠调用，也支持 Claude 自行选择技能的自动调用。插件中的技能名带有插件前缀，因此在 Claude Code 中同时安装完整集合与 `copilot-native-workflows` 不会冲突。
 
-该装哪个插件：完整集合（`everything-copilot-cli`，115 个技能）或精简包（`copilot-native-workflows`，9 个技能），二选一即可。如果两个都装，让 Claude 自行选择时，同名技能会选用完整集合中的那一份。更新时运行 `claude plugin update everything-copilot-cli@everything-copilot-cli` 并重启 Claude Code；两个插件的版本都是 0.1.1。
+该装哪个插件：完整集合（`everything-copilot-cli`，117 个技能）或精简包（`copilot-native-workflows`，9 个技能），二选一即可。如果两个都装，让 Claude 自行选择时，同名技能会选用完整集合中的那一份。更新时运行 `claude plugin update everything-copilot-cli@everything-copilot-cli` 并重启 Claude Code；两个插件的版本都是 0.1.1。
 
 有两点需要说明：
 
@@ -224,7 +227,7 @@ agy plugin install https://github.com/drvoss/everything-copilot-cli
 
 市场注册会固定在添加时的提交上，`marketplace update` 只刷新索引时间。要获取更新的提交，请先运行 `cursor-agent plugin marketplace remove everything-copilot-cli`，再不带 `--git-ref` 重新运行 `marketplace add drvoss/everything-copilot-cli`。
 
-该装哪个插件：市场中有完整集合（115 个技能）和精简包 `copilot-native-workflows`（9 个技能），安装其中一个即可。
+该装哪个插件：市场中有完整集合（117 个技能）和精简包 `copilot-native-workflows`（9 个技能），安装其中一个即可。
 
 需要了解：
 
@@ -264,9 +267,9 @@ everything-copilot-cli/
 │   ├── doc-updater.md
 │   └── refactor-cleaner.md
 │
-├── skills/                        # Reusable workflow skills (115 total)
+├── skills/                        # Reusable workflow skills (117 total)
 │   ├── copilot-exclusive/         #   ★ Copilot-only skills (26)
-│   ├── development/               #   Dev skills (28)
+│   ├── development/               #   Dev skills (30)
 │   ├── documentation/             #   Doc skills (6)
 │   ├── security/                  #   Security skills (13)
 │   ├── testing/                   #   Test skills (7)
@@ -327,7 +330,7 @@ everything-copilot-cli/
 | **doc-updater** | 使文档与代码变更保持同步 |
 | **refactor-cleaner** | 识别并执行安全的重构机会 |
 
-### 技能（Skill）（共 115 个 · 8 个类别）
+### 技能（Skill）（共 117 个 · 8 个类别）
 
 按类别组织的可复用工作流技能。全部遵循 [agentskills.io](https://agentskills.io) 规范。
 
@@ -368,13 +371,15 @@ everything-copilot-cli/
 </details>
 
 <details>
-<summary><strong>开发技能（28）</strong></summary>
+<summary><strong>开发技能（30）</strong></summary>
 
 | Skill | 说明 |
 |-------|------|
 | `api-and-interface-design` | 在实现前先定义公开 API / CLI / webhook / SDK 的契约 |
+| `design-reference-extraction` | 实测参考页面（从截图读取的值标为推定）并整理为设计令牌，用样张页面重新测量验证后再写入 DESIGN.md |
 | `design-to-code` | 把 Figma 画板、截图或交付说明用现有 token 与组件实现为正式 UI，并在每个断点与设计稿对比 |
 | `go-runtime-debugging` | 用 -race、goroutine 转储、pprof、trace 与 Delve 诊断 Go 的 panic、挂起、死锁、goroutine/内存泄漏与数据竞争 |
+| `kubernetes-maintenance-preflight` | 在 drain Kubernetes 节点前做只读预检：Pod 分类、PodDisruptionBudget 允许值、其他节点上的就绪端点、记录 go/no-go |
 | `tdd-workflow` | Red → Green → Refactor 循环 |
 | `code-review` | 带严重级别的结构化评审 |
 | `cpp-debugging` | 当 C++ 故障涉及对象生命周期、未定义行为、原生崩溃或仅在调试器中显现的状态时，先用符号、sanitizer 与平台原生调试器定位根因，再避免症状式修补 |
@@ -427,7 +432,7 @@ everything-copilot-cli/
 
 | Skill | 说明 |
 |-------|------|
-| `agent-owasp-check` | 按 OWASP Agentic Security Initiative Top 10 审计 AI agent 系统 |
+| `agent-owasp-check` | 按 OWASP Top 10 for Agentic Applications 审计 AI agent 系统 |
 | `agent-governance` | 为 AI agent 系统加入策略控制、审批关卡、信任评分与 append-only 审计轨迹 |
 | `agent-supply-chain` | 校验 agent 插件与 MCP bundle 的完整性清单，检测篡改并实施晋级关卡 |
 | `container-hardening` | 加固 Dockerfile 与 OCI 镜像：按 digest 固定基础镜像、多阶段构建、非 root 运行、层中不留密钥、镜像扫描、最小权限启动验证 |

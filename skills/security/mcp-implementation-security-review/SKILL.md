@@ -28,7 +28,7 @@ file/line citation so the report is directly actionable.
 | Instead of mcp-implementation-security-review | Use |
 |------------------------------------------------|-----|
 | Verifying plugin/package integrity and pinned versions (no source review) | `agent-supply-chain` |
-| Broad OWASP Agentic Security Initiative Top 10 audit across the whole agent pipeline | `agent-owasp-check` |
+| Broad OWASP Top 10 for Agentic Applications audit across the whole agent pipeline | `agent-owasp-check` |
 | Configuring `.mcp.json` for a server you are not modifying | `mcp-ecosystem` |
 | Building a brand-new MCP server from scratch | `mcp-builder` (pair this skill in afterward) |
 
@@ -157,5 +157,5 @@ not actionable and should be downgraded to an open question rather than reported
 ## See Also
 
 - [`agent-supply-chain`](../agent-supply-chain/SKILL.md) — integrity/tampering checks for MCP bundles as packages, not source review
-- [`agent-owasp-check`](../agent-owasp-check/SKILL.md) — broader OWASP Agentic Security Initiative Top 10 audit across the whole agent pipeline
+- [`agent-owasp-check`](../agent-owasp-check/SKILL.md) — broader OWASP Top 10 for Agentic Applications audit across the whole agent pipeline
 - [`mcp-builder`](../../copilot-exclusive/mcp-builder/SKILL.md) — build a new MCP server; pair with this skill before shipping it
