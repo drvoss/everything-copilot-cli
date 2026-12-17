@@ -223,9 +223,12 @@ if ($merge -eq 'y') {
     Write-Host "Discarding sandbox branch"
 }
 
-# 5. Cleanup worktree
-git worktree remove .worktrees/sandbox
-git branch -D $branch
+# 5. Cleanup worktree. Ignored files (!!) such as .env are deleted without a warning, so look first
+git -C .worktrees/sandbox status --porcelain -uall --ignored=matching
+if ((Read-Host "Delete the worktree and the files listed above? (y/N)") -eq 'y') {
+    git worktree remove --force .worktrees/sandbox       # --force: the listed files were just approved
+    if ($LASTEXITCODE -eq 0) { git branch -D $branch }
+}
 ```
 
 ## Validation Checklist

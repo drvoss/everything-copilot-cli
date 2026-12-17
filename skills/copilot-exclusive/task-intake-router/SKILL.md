@@ -124,7 +124,7 @@ Use `multi-model-strategy` for detailed guidance, but the default routing rule i
 
 | Task profile | Model suggestion |
 |-------------|------------------|
-| broad exploration, low stakes | `claude-haiku-4.5` or `gpt-6-luna` |
+| broad exploration, low stakes | `claude-haiku-5.5` or `gpt-6-luna` |
 | implementation, code transformation | `gpt-5.3-codex` |
 | balanced planning or synthesis | `gpt-6.1-sol` or `claude-sonnet-5.5` |
 | security, architecture, high-risk review | `claude-opus-5.5` or `gpt-6.1-sol` |

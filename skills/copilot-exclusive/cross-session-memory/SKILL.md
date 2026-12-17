@@ -42,6 +42,13 @@ From the shell, `copilot --continue` resumes the most recent session, preferring
 current branch, repository, or directory and skipping any session that is open in another Copilot
 process; `copilot --resume NAME` (or an ID or ID prefix) picks a specific one.
 
+Scripts should not guess which session is "most recent". `copilot sessions list --json` (v1.0.125)
+prints `{"sessions":[...]}`, and each entry has `resumeId`, `name`, `cwd`, `repository`, and `branch`.
+Filter with `--cwd PATH` (local sessions only) or `--repo OWNER/NAME`, then pass the chosen `resumeId` to
+`--resume`. It lists the 20 most recent local sessions; change that with `--limit` (1-100). `--remote`
+lists the sessions in your GitHub account instead, where `resumeId` is null if a session cannot be
+resumed.
+
 ### 2. Search Across Sessions
 
 #### Option A: `/chronicle` for fast discovery

@@ -70,7 +70,7 @@
 | # | 优势 | 说明 |
 |---|------|------|
 | 1 | **GitHub-Native Integration** | Issue、PR、Actions、代码搜索——全部通过内置 MCP 完成，无需额外配置。 |
-| 2 | **20+ Model Selection** | GPT-6.x、Claude Sonnet/Opus 5.5、Gemini 3.8 Flash——可按任务选择最合适模型（用 `/model` 查看当前列表）。 |
+| 2 | **20+ Model Selection** | GPT-6.x、Claude Sonnet/Opus 5.5、Gemini 4 Hydrogen——可按任务选择最合适模型（用 `/model` 查看当前列表）。 |
 | 3 | **IDE ↔ CLI Seamless Switching** | 在 VS Code、JetBrains 与终端中共享同一 Copilot 上下文。 |
 | 4 | **Plan Mode** | 结构化文本规划——在编写任何代码前先生成分步实施计划。 |
 | 5 | **Autopilot Mode** | 带护栏的自主任务执行。 |
@@ -643,7 +643,7 @@ Copilot CLI 围绕你的 GitHub 工作流而构建。以下能力开箱即用：
 | 能力 | 细节 |
 |------|------|
 | **GitHub-Native MCP** | Issue、PR、Actions 和代码搜索——零额外配置 |
-| **20+ Model Selection** | 可按任务在 GPT-6.x、Claude Sonnet/Opus 5.5、Gemini 3.8 Flash 间切换 |
+| **20+ Model Selection** | 可按任务在 GPT-6.x、Claude Sonnet/Opus 5.5、Gemini 4 Hydrogen 间切换 |
 | **IDE ↔ CLI Context Sharing** | 在 VS Code、JetBrains 与终端间无缝切换上下文 |
 | **Plan Mode** | 在写代码前进行带审批流程的结构化文本规划 |
 | **Autopilot Mode** | 带护栏的自主任务执行 |

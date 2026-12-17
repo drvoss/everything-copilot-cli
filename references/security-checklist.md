@@ -48,8 +48,8 @@ pip-audit || safety check
 - [ ] 모든 사용자 입력에 서버 사이드 검증
 - [ ] Allowlist 방식 (블랙리스트 아님)
 - [ ] SQL: 파라미터화 쿼리 또는 ORM (raw string 연결 금지)
-- [ ] 파일 업로드: MIME 타입, 확장자, 크기 제한
-- [ ] 파일 경로: path traversal 방지 (`path.resolve()` + 기준 경로 확인)
+- [ ] 파일 업로드: 크기 상한, 서버가 내용으로 판별한 타입(클라이언트가 보낸 파일명·MIME 은 믿지 않음), 새로 만든 이름으로 웹 루트 밖에 저장
+- [ ] 파일 경로: path traversal 방지 (`path.resolve()` + 구분자까지 포함한 기준 경로 비교, 심볼릭 링크가 가능하면 양쪽 `fs.realpath`)
 - [ ] HTML 출력: 이스케이핑 또는 DOMPurify (XSS 방지)
 
 ---

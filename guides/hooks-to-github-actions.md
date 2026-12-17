@@ -202,6 +202,13 @@ validation rather than pre-execution declarative filtering.
   `& (Join-Path $env:COPILOT_HOOK_DIR 'check.ps1')` in PowerShell. Since v1.0.118 the CLI supplies
   that value even when the global `env` setting defines a variable with the same name.
 
+### Programmatic tool calling and hooks (hooks reference checked 2026-12-16)
+
+When the `programmaticToolCalling` setting is on (it is off by default), the agent can call tools from a
+short program through the `run_program` tool. Hooks run for `run_program` and again for each tool call
+the program makes, so a `preToolUse` guard on `bash` or `edit` still applies. A guard that counts calls or
+matches only `run_program` needs to expect both.
+
 ### Direct hook mapping (Claude Code → Copilot CLI)
 
 | Claude Code hook | Copilot CLI native hook | Notes |

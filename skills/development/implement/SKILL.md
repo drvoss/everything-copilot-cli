@@ -39,6 +39,14 @@ spec to commit.
 - Test framework installed and runnable (`npm test`, `pytest`, `cargo test`, etc.)
 - Type checker available when the language supports it (`tsc --noEmit`, `mypy`, etc.)
 
+## Before the First Edit
+
+Run `git branch --show-current`. On `main`, `master`, or the repository's own default branch, create a
+branch first (`git switch -c <type>/<short-name>`, or a worktree via `using-git-worktrees`) and make
+every commit there. "Implement it" asks for the work; it does not ask for commits on the default
+branch. Stay on the default branch only when the user said so, and name the branch in your final
+message.
+
 ## The Five-Step Loop
 
 ### Step 1: TDD — Write a Failing Test First
@@ -157,6 +165,10 @@ git commit -m "feat(auth): add password reset via email"
 After committing, check the PRD for remaining uncovered behaviors and restart at Step 1
 for the next slice. Prefer many small commits over one large commit per feature.
 
+When the last slice is in, review the whole branch once more — every commit since it left the base
+branch (`git diff <base>...HEAD`), not only the latest one. Slices that each passed review can still
+disagree with each other. Commit any fixes on top.
+
 ## Common Rationalizations
 
 | Rationalization | Reality |
@@ -169,6 +181,7 @@ for the next slice. Prefer many small commits over one large commit per feature.
 ## Red Flags
 
 - Implementation committed before a failing test was written
+- Commits landing on the default branch because nobody said not to
 - Type errors suppressed with `@ts-ignore`, `# type: ignore`, or `unsafe`
 - `/review` skipped because "it's a small change"
 - Full suite not run after implementing (only targeted test re-run)

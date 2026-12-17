@@ -93,6 +93,11 @@ After each change:
 2. Compare against the original baseline
 3. Keep or revert based on evidence
 
+Make sure the two sides differ only in your change: same base revision and build mode, same data or
+page (check the final URL and content after redirects), same cache state, device, and network. Keep
+every run, including failures and outliers, and report the spread next to the median. If you had to
+compare two different releases, describe the difference but do not credit it to one change.
+
 If performance improves but correctness or maintainability regresses sharply, it is not a win.
 
 ### 6. Document the result

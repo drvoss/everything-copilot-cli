@@ -486,7 +486,7 @@ See [Claude MCP Bridge config](../orchestration/configs/claude-mcp-bridge.json) 
 |---------------|----------------------|
 | Instruction files (`.hermes/`) | `.github/copilot-instructions.md` |
 | Tool plugins (shell scripts) | MCP servers (`mcp-configs/`) |
-| Local model inference | `model:` override (use `claude-haiku-4.5` for local-speed workflows) |
+| Local model inference | `model:` override (use `claude-haiku-5.5` for local-speed workflows) |
 | Task files | SQL `todos` table |
 
 **Key difference:** Hermes is local-first with no GitHub integration. Copilot CLI is GitHub-native. Skills port without changes; instruction files need light adaptation (remove Hermes-specific syntax).

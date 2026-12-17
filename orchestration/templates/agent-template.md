@@ -76,7 +76,7 @@ WHERE id = '<assignment-id>';
 |-------------------|--------|
 | `claude-sonnet-5.5` | Default — strong reasoning, good for analysis and multi-step tasks |
 | `gpt-6-luna` | Fast iteration — good for boilerplate generation and simple transforms |
-| `claude-haiku-4.5` | Cheapest — good for large-scale scanning with simple output |
+| `claude-haiku-5.5` | Cheapest — good for large-scale scanning with simple output |
 | `claude-opus-5.5` | Deep analysis — use for security audits, architecture decisions |
 
 ## Escalation

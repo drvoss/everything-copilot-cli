@@ -20,7 +20,7 @@ All skills in this repository follow the **[agentskills.io](https://agentskills.
 - **Install from GitHub**: Install a skill from this repository into another agentskills.io-compatible runtime:
 
   ```bash
-  # Antigravity CLI (agy) — agy 1.4.7 has no `skills` subcommand (see `agy --help`);
+  # Antigravity CLI (agy) — agy 1.5.32 has no `skills` subcommand (see `agy --help`);
   # copy the skill directory manually, as for Claude Code below.
   # Official successor to the retired standalone Gemini CLI.
 
@@ -39,6 +39,13 @@ All skills in this repository follow the **[agentskills.io](https://agentskills.
 | Hermes Agent | ✅ | Full agentskills.io spec support |
 | Cursor | ⚠️ | Skill content reusable; different invocation model |
 | Antigravity (`agy`) | ⚠️ | Skill content reusable; verify install command support with `agy --help` |
+
+### Installing many skills in Copilot CLI
+
+Copilot CLI gives the skill list a limited share of the prompt. Since v1.0.123 it warns when skill
+information is shortened or left out because it exceeds that share, and points to
+`SKILL_CHAR_BUDGET` for adjusting the limit. If you see that warning after installing this whole
+collection, remove or disable the skills you do not use before raising the limit.
 
 ### Key differences when using in Claude Code
 
@@ -91,7 +98,7 @@ Copy each skill directory beneath the chosen location, for example
 ### Antigravity CLI (agy)
 
 ```bash
-# agy 1.4.7 has no `skills` subcommand (see `agy --help`) — copy the skill directory manually.
+# agy 1.5.32 has no `skills` subcommand (see `agy --help`) — copy the skill directory manually.
 ```
 
 ---

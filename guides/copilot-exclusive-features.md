@@ -204,7 +204,7 @@ for every task.
 Override the default model for any agent with the `model` parameter:
 
 ```text
-task(agent_type="explore", model="claude-haiku-4.5", prompt="Find all test files")
+task(agent_type="explore", model="claude-haiku-5.5", prompt="Find all test files")
 task(agent_type="general-purpose", model="claude-opus-5.5", prompt="Redesign auth")
 ```
 
@@ -225,27 +225,29 @@ the reference table.
 | `gpt-5.3-codex` | OpenAI | Standard | Code-focused tasks |
 | `gemini-4-hydrogen` | Google | Standard | Gemini with extra-high reasoning support |
 | `gpt-6-luna` | OpenAI | Fast/Cheap | Fast general tasks (opt-in) |
-| `claude-haiku-5.5` | Anthropic | Fast/Cheap | Fast, lightweight operations |
-| `claude-haiku-4.5` | Anthropic | Fast/Cheap | Exploration, simple edits |
-| `gemini-3.8-flash` | Google | Fast/Cheap | Fast Google Gemini responses |
+| `claude-haiku-5.5` | Anthropic | Fast/Cheap | Exploration, simple edits, lightweight operations |
 
 This catalog mirrors the **Supported models** table in the official Copilot CLI command reference
-(checked 2026-12-06) for IDs that the shipped CLI also lists in `copilot help config` (1.0.121).
-The reference table still shows `gpt-5.4` and `gemini-3.7-flash`, which retired on 2026-10-19,
-so they are left out here. CLI 1.0.115 added `gemini-4-hydrogen` to the model picker, and the
-1.0.121 list still includes it.
+(checked 2026-12-16) for IDs that the shipped CLI also lists in `copilot help config` (1.0.128).
+The reference table still shows `gpt-5.4` and `gemini-3.7-flash`, which retired on 2026-10-19, and
+`claude-haiku-4.5` and `gemini-3.8-flash`, which retired on 2026-12-14, so they are left out here.
 GitHub's per-client model table lists about 30 models as available in Copilot CLI — including
 Claude Fable, Gemini 4, MAI Code, xAI Grok, and Kimi models — so `/model` usually shows more than
 this catalog; take the exact ID from `/model` for those.
 "Opt-in" means the model is recommended but is not the automatic default.
-Pass `--model auto` (or choose Auto in `/model`) to let Copilot pick a model. Availability still
-varies by plan, region, and organization policy, and GitHub retires models on a published
+Pass `--model auto` (or choose Auto in `/model`) to let Copilot pick a model.
+
+Availability still varies by plan, region, and organization policy, and GitHub retires models on a published
 schedule — for example, `gpt-5-mini` and `gpt-5.4` retired on 2026-10-19,
-`claude-sonnet-4.6` / `claude-opus-4.6` on 2026-09-01, and Claude Opus 4.8 (fast mode) on
-2026-11-30. A retired ID can linger in shipped model lists (the 1.0.121 `copilot help config` list
-still shows `claude-sonnet-4.6` and `claude-opus-4.8-fast`), so check the
+`claude-sonnet-4.6` / `claude-opus-4.6` on 2026-09-01, Claude Opus 4.8 (fast mode) on 2026-11-30,
+and Claude Fable 5, Claude Haiku 4.5, Gemini 3.8 Flash, Gemini 4 Argon, and Grok 4.6 on 2026-12-14;
+Kimi K3 is scheduled for 2026-12-18. Individual subscribers on annual plans keep Claude Haiku 4.5. A retired
+ID can linger in shipped model lists (the 1.0.128 `copilot help config` list still shows
+`claude-haiku-4.5` and `gemini-3.8-flash`), so check the
 published retirement schedule as well as `/model` before pinning an ID in an agent file or
-automation. A custom agent whose `model` cannot be honored **silently falls
+automation.
+
+A custom agent whose `model` cannot be honored **silently falls
 back to the session model** instead of failing, so a retired pin does not raise an error —
 use the `models:` priority list (or `modelPolicy: "required"` when a fallback is unacceptable).
 An explicit `--model` on the command line also takes precedence over a custom agent's `model`
@@ -254,7 +256,7 @@ unless that agent sets the required policy.
 ### Example: Cost-Aware Routing
 
 ```text
-Phase 1 — Explore (cheap):     claude-haiku-4.5      → $
+Phase 1 — Explore (cheap):     claude-haiku-5.5      → $
 Phase 2 — Plan (standard):     default model          → $$
 Phase 3 — Implement (standard): claude-sonnet-5.5     → $$
 Phase 4 — Review (standard):    claude-sonnet-5.5     → $$
@@ -511,7 +513,13 @@ Behaviors worth knowing before you rely on it:
   launching child processes at all — shell commands, Git, and sandboxed commands. The runtime reads
   it once, on its first launch attempt; it does not stop processes that are already running or
   launches made by a host application. Use it for review sessions in which the Copilot runtime must
-not start new processes.
+  not start new processes.
+- **Filesystem rules can differ per operating system** (v1.0.124): put shared paths in
+  `sandbox.userPolicy.filesystem` and OS-only paths under its `platforms.windows`, `platforms.linux`,
+  or `platforms.macos`. Write a literal `$` in a path as `$$`.
+- **The host's GitHub CLI login is not visible in the sandbox** (v1.0.126): `GH_CONFIG_DIR` always
+  points to an isolated folder. Set `sandbox.auth.gh` to `true` when sandboxed commands need an
+  authenticated `gh`.
 - **On Windows, a sandboxed MCP server cannot start from a Microsoft Store (MSIX) app** under
   `WindowsApps`, such as the Store `python` (v1.0.121 help). Point the server's `command` at a regular
   install; setting `sandbox.sandboxMcpServers` to `false` instead takes every local MCP server out of

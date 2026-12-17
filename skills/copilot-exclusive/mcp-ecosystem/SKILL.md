@@ -210,16 +210,27 @@ A local server that needs the session's working directory — for example a file
 index server started from a user-level config — can reference `${COPILOT_SESSION_CWD}` in its
 configuration (CLI 1.0.106 and later) instead of a hard-coded absolute path.
 
-Not every built-in server is on by default (command reference, re-checked 2026-11-20). `github-mcp-server` is
-configured automatically when you are signed in, unless you disable it or supply your own
-configuration. Since CLI 1.0.112 it also does not start when your account's Copilot MCP policy
-disables MCP servers: the command reference notes that this policy covers trusted first-party
-servers even though they are exempt from managed allowlists and denylists. `WorkIQ` (after a Microsoft Entra sign-in), `browser-use`, and `computer-use` (local
-sessions on macOS and Windows) depend on your account, platform, and CLI version, and start
-disabled. `--disable-builtin-mcps` turns off `github-mcp-server`, `WorkIQ`, `browser-use`, and the
-legacy `github-copilot-browser` for one run but **not** `computer-use` (the 1.0.114 `copilot --help`
-text names only `github-mcp-server` and `githubiq` — check `copilot --help` on your version); use `--disable-mcp-server computer-use` for one run, or
-`/computer off` to save the preference. Managed settings can block enabling a server.
+MCP servers that come from a repository plugin or a project agent cannot read your stored MCP secrets
+since CLI 1.0.125; servers in your user config still can. If such a server needs a stored secret, add it
+to your user config instead.
+
+Not every built-in server is on by default (command reference, re-checked 2026-12-16):
+
+- **`github-mcp-server`** is configured automatically when you are signed in, unless you disable it or
+  supply your own configuration. Since CLI 1.0.112 it also does not start when your account's Copilot MCP
+  policy disables MCP servers: the command reference notes that this policy covers trusted first-party
+  servers even though they are exempt from managed allowlists and denylists.
+- **`WorkIQ`** (after a Microsoft Entra sign-in), **`browser-use`**, and **`computer-use`** (local sessions on
+  macOS, Windows, and, since 1.0.124, Linux) depend on your account, platform, and CLI version, and start
+  disabled.
+- **`computer-use` on Linux** turns on the desktop's accessibility setting and leaves it on. Run as root,
+  it starts Chromium browsers without the browser's own sandbox.
+
+To turn servers off, `--disable-builtin-mcps` covers `github-mcp-server`, `WorkIQ`, `browser-use`, and the
+legacy `github-copilot-browser` for one run but **not** `computer-use` (the `copilot --help` text names only
+`github-mcp-server` and `githubiq`, so check the command reference for your version). Use
+`--disable-mcp-server computer-use` for one run, or `/computer off` to save the preference. Managed
+settings can block enabling a server.
 
 Inside a running session, use `/env` to inspect which MCP servers were loaded for that session.
 

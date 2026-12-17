@@ -128,17 +128,28 @@ approval and clears the approvals saved for the current location.
 Allow-all grants blanket permission with no model safety review. The safety review belongs to
 assisted permissions (`/permissions assisted`), generally available without experimental mode as of
 v1.0.104: requests the review classifies as clearly safe proceed, and the rest still ask you. The
-v1.0.78 note that the safety-judge model is selected automatically referred to the former
-`/allow-all auto` argument, which the current command reference no longer lists.
+review is a probabilistic model, not a security boundary (`copilot --help`).
 
-That review can also skip confirmation for some Git writes in the session's repository: deletion of
-unchanged Git-tracked files and non-force pushes to eligible non-default branches (since v1.0.118),
-and eligible local commits that contain only edits made by Copilot's file tools in the current
-session (since v1.0.119). Since v1.0.119 an action that matches an explicit enterprise
-`permissions.ask` rule always goes to a person. Since v1.0.121, in plan mode a request to make
-changes is not taken as approval to proceed, and in every permission mode commands that create,
-modify, or delete Git branches or tags follow normal shell approval instead of being treated as
-read-only. When every commit or push must be confirmed by a person, switch the session to Manual
+What the review may approve without asking you, in the session's repository:
+
+- deletion of unchanged Git-tracked files, and non-force pushes to eligible non-default branches (since
+  v1.0.118)
+- eligible local commits that contain only edits made by Copilot's file tools in the current session
+  (since v1.0.119)
+
+What still asks, or gets reviewed first:
+
+- an action that matches an explicit enterprise `permissions.ask` rule always goes to a person (since
+  v1.0.119)
+- in plan mode, a request to make changes is not taken as approval to proceed (since v1.0.121)
+- in every permission mode, commands that create, modify, or delete Git branches or tags follow normal
+  shell approval instead of being treated as read-only (since v1.0.121)
+- commands and file transfers on remote hosts you have not named ask first, even read-only ones (since
+  v1.0.123)
+- searches for private keys that you did not request, and attempts to list or read personal credential
+  stores, are reviewed instead of being approved without review (since v1.0.123)
+
+When every commit or push must be confirmed by a person, switch the session to Manual
 Approval, or set `defaultPermissionMode: "manual"` before starting new sessions (an organization can
 make Assisted the default) and check that no saved approval or `--allow-tool` rule already covers
 those commands. To block pushes outright, use a rule such as `--deny-tool='shell(git push)'`.
@@ -182,6 +193,11 @@ failure exit when a prompt is blocked before responding and a non-zero exit when
 reported as errors, but their exit code is not yet confirmed; keep that case out of automation
 until the installed runtime is tested.
 
+Exit code 0 is not proof that the task was done. Since v1.0.127 a non-interactive run no longer fails
+just because the model ends with an empty response after using tools successfully, so stdout can be
+empty on success.
+Check the artifact, diff, or test result you asked for as well.
+
 Branch immediately on the captured code:
 
 ```powershell
@@ -206,10 +222,12 @@ names longer than 64 characters) the same way deny rules already did.
 
 As of v1.0.104, `--assisted-approval` (or `COPILOT_ASSISTED_APPROVAL=true`) turns on assisted
 permissions for a non-interactive run, so a safety review can approve eligible requests without a
-prompt. It is valid only with `-p` or when no terminal is attached. When it is enabled, it takes
+prompt. It applies only to non-interactive runs (`-p`, piped input, or `copilot workflow run`); in an
+interactive session use `/permissions assisted`. When it is enabled, it takes
 precedence over `--allow-all-tools` but does not affect `--allow-all-paths` or `--allow-all-urls`.
 Keep explicit `--allow-tool` grants for anything the run must be able to do, because a request the
-review does not approve cannot fall back to asking you.
+review does not approve cannot fall back to asking you. Since v1.0.127 `-p` output shows why an
+automatic review failed; keep that text with the run record.
 
 Values supplied to `--max-autopilot-continues` must be integers; reject computed NaN, negative, or
 fractional values before invocation. Also set an error budget for repeated permission denial or

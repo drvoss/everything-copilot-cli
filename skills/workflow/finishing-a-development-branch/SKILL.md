@@ -48,8 +48,9 @@ failing branch has nothing to finish yet.
 ### 2. Detect the workspace environment
 
 ```powershell
-$gitDir = git rev-parse --git-dir
-$gitCommon = git rev-parse --git-common-dir
+# Absolute paths: from a subfolder the two commands otherwise print different forms of the same path
+$gitDir = git rev-parse --path-format=absolute --git-dir
+$gitCommon = git rev-parse --path-format=absolute --git-common-dir
 ```
 
 | State | Menu | Cleanup behavior |
@@ -95,7 +96,7 @@ Keep the menu terse — do not pad it with explanation.
 | Merge locally | See **Merging from a worktree** below, remove the worktree, then delete the branch | Yes — remove after merge succeeds |
 | Push + PR | Named branch: `git push -u origin <branch>`. Detached HEAD: `git checkout -b <new-branch-name>` first, then `git push -u origin <new-branch-name>`. Either way, hand off to `github-pr-workflow` | No — the worktree must stay alive for review iteration |
 | Keep as-is | Report the branch name (or commit SHA, if detached) and worktree path; do nothing else | No |
-| Discard | Require the user to type the literal word `discard` to confirm, listing the commits and worktree path that will be deleted. Named branch: remove the worktree (git worktree remove, then git worktree prune), then force-delete the branch. Detached HEAD: this workspace is externally managed (see Step 2) — do not remove it or the branch; report which commits are being abandoned and let the host harness reclaim the workspace | Named branch only — remove it before deleting the branch. Never for detached HEAD |
+| Discard | Require the user to type the literal word `discard` to confirm, listing the commits, the worktree path, and the never-committed files (Step 5) that will be deleted. Named branch: remove the worktree (git worktree remove, then git worktree prune), then force-delete the branch. Detached HEAD: this workspace is externally managed (see Step 2) — do not remove it or the branch; report which commits are being abandoned and let the host harness reclaim the workspace | Named branch only — remove it before deleting the branch. Never for detached HEAD |
 
 Never remove a worktree for "Push + PR" or "Keep as-is" — the whole point of those two options is
 that the workspace must remain usable afterward. Never remove a detached-HEAD workspace yourself
@@ -110,7 +111,7 @@ owns the base branch instead of the feature worktree:
 
 ```powershell
 # Resolve the main checkout (where the base branch actually lives)
-$mainRoot = git -C "$(git rev-parse --git-common-dir)/.." rev-parse --show-toplevel
+$mainRoot = git -C "$(git rev-parse --path-format=absolute --git-common-dir)/.." rev-parse --show-toplevel
 
 # Merge in the main checkout, not the feature worktree
 Push-Location $mainRoot
@@ -127,24 +128,40 @@ both succeed. If `$mainRoot` equals the current directory (normal repo, no workt
 
 ### 5. Clean up the workspace (Merge and Discard only)
 
+- If `$gitDir` equals `$gitCommon`, there is no linked worktree — nothing to remove.
+- If the worktree does not live under a path this workflow (or `using-git-worktrees`) created, a host
+  harness or externally managed environment owns it — do not remove it yourself. Use the platform's own
+  workspace-exit mechanism if one exists, or leave it in place.
+
+Otherwise:
+
+**First, list what exists only in this worktree.** Files that were never committed are on no branch
+and in no history; once deleted they cannot be recovered:
+
 ```powershell
 $worktreePath = git rev-parse --show-toplevel
+git -C $worktreePath status --porcelain -uall --ignored=matching
 ```
 
-- If `$gitDir == $gitCommon`: no worktree exists — nothing to remove.
-- If the worktree lives under a path this workflow (or `using-git-worktrees`) created, remove it
-  and prune stale registrations from the main checkout:
+Untracked files are listed one by one. A folder that an ignore rule matches as a whole appears as one line
+ending in `/`; look inside any such folder you cannot identify as build output or dependencies.
 
-  ```powershell
-  $mainRoot = git -C "$(git rev-parse --git-common-dir)/.." rev-parse --show-toplevel
-  Push-Location $mainRoot
-  git worktree remove $worktreePath
-  git worktree prune
-  Pop-Location
-  ```
+`git worktree remove` refuses when it finds modified or untracked files (`??`, `M`), but it deletes
+ignored files (`!!`) without a word — a local `.env`, notes, or a database kept out of Git. Build
+output and dependency folders can go. For anything else, stop and ask what to do with the listed
+files: commit them, move them to the main checkout, delete them, or leave the worktree in place.
+No answer means leave it. "Clean up" and "remove the worktree" do not cover files the user has not
+been shown, and `--force`, `rm`, `git clean`, and `git stash` are not ways around the question.
 
-- Otherwise, a host harness or externally managed environment owns the workspace — do not remove
-  it yourself. Use the platform's own workspace-exit mechanism if one exists, or leave it in place.
+**Then remove it**, once the list is empty, holds only build output, or the user has decided about every
+other file:
+
+```powershell
+$mainRoot = git -C "$(git rev-parse --path-format=absolute --git-common-dir)/.." rev-parse --show-toplevel
+Set-Location $mainRoot               # leave the folder first; it is about to disappear
+git worktree remove $worktreePath    # add --force only if the user chose to delete the listed files
+git worktree prune
+```
 
 ## Examples
 
@@ -168,6 +185,7 @@ After `fleet-parallel` §5-A's final whole-branch review passes:
 > - Branch spike/cache-experiment
 > - 4 commits
 > - Worktree at .worktrees/spike-cache
+> - 2 files that were never committed: notes.md, .env.local
 > Type 'discard' to confirm.
 "discard"
 ```
@@ -178,6 +196,7 @@ After `fleet-parallel` §5-A's final whole-branch review passes:
 |----------------|---------|
 | "Tests passed in CI earlier, skip re-checking now" | Re-verify at the point of decision — commits may have landed since the last CI run. |
 | "I'll just delete the worktree, the branch can go too" | Options 2 and 3 exist specifically because the worktree must survive; always match cleanup to the chosen option. |
+| "Those untracked files are just scratch" | You cannot tell what they are worth. They exist nowhere else; show the list and let the user decide. |
 | "Discard is obviously fine, no need to list what's lost" | Force-delete is irreversible — always show the exact branch, commits, and path before requiring explicit confirmation. |
 
 ## Red Flags
@@ -193,6 +212,7 @@ After `fleet-parallel` §5-A's final whole-branch review passes:
 - [ ] The workspace state (worktree/detached HEAD) was detected before choosing a menu
 - [ ] The executed action matches the option chosen — no extra cleanup on Push/Keep, no missing cleanup on Merge/Discard
 - [ ] Discard required an explicit typed confirmation naming what will be deleted
+- [ ] Never-committed files in the worktree were listed, and none was deleted without the user's choice
 
 ## See Also
 

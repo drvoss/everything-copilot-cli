@@ -144,7 +144,7 @@ Create a Markdown file in `agents/` with this structure:
 name: agent-name
 description: One-line description of what this agent does
 agent_type: general-purpose | explore | task | code-review | research | security-review | rubber-duck
-model: claude-sonnet-5.5 | gpt-6-luna | claude-haiku-4.5
+model: claude-sonnet-5.5 | gpt-6-luna | claude-haiku-5.5
 tools:
   - grep
   - glob

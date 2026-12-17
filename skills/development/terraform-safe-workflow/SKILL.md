@@ -36,7 +36,12 @@ inside Terraform's own tools. The commands are the same for OpenTofu (`tofu` ins
 - Read access to the remote state for plan, plus read, write, and delete access to its lock (the
   DynamoDB table or the S3 `.tflock` object), because on a backend with locking enabled plan takes the
   state lock by default; write access to the state itself only where apply runs (creating a new
-  workspace's empty state is a write, so do that from the apply role)
+  workspace's empty state is a write, so do that from the apply role). A
+  read-only plan identity is not equally possible on every backend, so check its permission list:
+  - S3 with named workspaces: `s3:ListBucket` applies to the bucket, so any `s3:prefix` condition on it
+    must allow both the default state key and the workspace prefix (`env:/` unless configured)
+  - `azurerm`: the documented role, `Storage Blob Data Contributor` on the container, can also write the
+    state
 - Credentials scoped to the target environment, supplied by environment or workload identity, never
   in `.tf` files or variables files under version control
 

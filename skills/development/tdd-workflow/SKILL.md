@@ -99,6 +99,11 @@ Every test must name the break it catches: its name or a focused comment should 
 production regression makes it fail. Every test must also exercise the real behavior; a test that
 only verifies its mock can stay green while the implementation is broken.
 
+Watch for **mock drift** too: a mock at a system boundary that returns, raises, or writes something
+the real dependency never would lets the test pass against behavior that does not exist. Take the
+mock's behavior from a source other than the code under test — a recorded response, the dependency's
+documentation or types, or a contract test run against the real thing.
+
 Avoid change-detector tests that can fail only when an intentional constant, exact message, or
 private structure changes; they fire on redesign and sleep through behavioral bugs. Likewise,
 asserting that a script, skill, or config contains an exact string proves only that the source

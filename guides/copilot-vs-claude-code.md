@@ -94,8 +94,8 @@ for architecture decisions:
 
 - **GPT-6.1 Sol** (`gpt-6.1-sol`) for strong general reasoning
 - **Claude Opus 5.5** (`claude-opus-5.5`) for deep analysis
-- **Claude Haiku 5.5 / 4.5** for fast, lightweight exploration
-- **Gemini 3.8 Flash** (`gemini-3.8-flash`) for fast Gemini responses
+- **Claude Haiku 5.5** (`claude-haiku-5.5`) for fast, lightweight exploration
+- **Gemini 4 Hydrogen** (`gemini-4-hydrogen`) for Gemini with extra-high reasoning support
 - And 16+ more options
 
 ### 3. IDE ↔ CLI Synergy

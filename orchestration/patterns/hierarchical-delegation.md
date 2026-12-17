@@ -91,7 +91,7 @@ VALUES
 INSERT INTO hierarchical_jobs (id, parent_id, level, name, agent_type, model, status)
 VALUES
   ('$rootJobId-security',      '$rootJobId', 1, 'security-domain',      'general-purpose', 'claude-sonnet-5.5', 'pending'),
-  ('$rootJobId-performance',   '$rootJobId', 1, 'performance-domain',   'general-purpose', 'gemini-3.8-flash', 'pending'),
+  ('$rootJobId-performance',   '$rootJobId', 1, 'performance-domain',   'general-purpose', 'gemini-4-hydrogen', 'pending'),
   ('$rootJobId-architecture',  '$rootJobId', 1, 'architecture-domain',  'general-purpose', 'claude-sonnet-5.5', 'pending');
 "@)
 
@@ -115,7 +115,7 @@ SQL conventions:
 Do the work using nested task(...) calls.
 "@)
 
-task(agent_type="general-purpose", name="performance-orchestrator", model="gemini-3.8-flash", prompt=@"
+task(agent_type="general-purpose", name="performance-orchestrator", model="gemini-4-hydrogen", prompt=@"
 You are the Performance Domain Orchestrator for a full codebase audit.
 
 Create specialist child jobs (level=2, parent_id='$rootJobId-performance') for:
@@ -184,7 +184,7 @@ INSERT INTO hierarchical_jobs (id, parent_id, level, name, agent_type, model, st
 VALUES
   ('$rootJobId-security-auth', '$rootJobId-security', 2, 'auth-and-threat-model', 'security-review', 'claude-opus-5.5', 'pending'),
   ('$rootJobId-security-deps', '$rootJobId-security', 2, 'dependency-risk-scan',  'task',       'gpt-6-luna',      'pending'),
-  ('$rootJobId-security-secrets', '$rootJobId-security', 2, 'secrets-exposure-scan','explore',   'claude-haiku-4.5', 'pending');
+  ('$rootJobId-security-secrets', '$rootJobId-security', 2, 'secrets-exposure-scan','explore',   'claude-haiku-5.5', 'pending');
 "@)
 
 task(agent_type="security-review", name="auth-and-threat-model", model="claude-opus-5.5", prompt=@"
@@ -201,7 +201,7 @@ Run dependency/security checks available in this repo (if any), summarize result
 If no tooling exists, state that clearly and recommend the next best check.
 "@)
 
-task(agent_type="explore", name="secrets-exposure-scan", model="claude-haiku-4.5", prompt=@"
+task(agent_type="explore", name="secrets-exposure-scan", model="claude-haiku-5.5", prompt=@"
 Search the repo for likely secrets or unsafe patterns (tokens, keys, .env committed).
 List matches with file paths + context.
 "@)

@@ -27,7 +27,7 @@ Use the most capable model necessary — not the most capable model available.
 |------|--------|----------|
 | **Premium** | `claude-opus-5.5` | Architecture decisions, complex multi-file reasoning, security audits |
 | **Standard** | `claude-sonnet-5.5`, `gpt-6.1-sol`, `gpt-5.3-codex` | Most coding tasks, code review, test generation, documentation |
-| **Fast / Cheap** | `claude-haiku-4.5`, `claude-haiku-5.5`, `gpt-6-luna` | File edits, boilerplate, classification, triage, simple summaries |
+| **Fast / Cheap** | `claude-haiku-5.5`, `gpt-6-luna` | File edits, boilerplate, classification, triage, simple summaries |
 
 Tiers are a suggested routing, not an official GitHub classification; take model IDs from `/model`.
 
@@ -80,7 +80,7 @@ Scan for:
 For each change:
 
 ```text
-Change: Replace claude-opus-5.5 on doc-summary with claude-haiku-4.5
+Change: Replace claude-opus-5.5 on doc-summary with claude-haiku-5.5
 Before: ~4,000 tokens × <premium price>/1K = <before>/call
 After:  ~4,000 tokens × <fast-tier price>/1K = <after>/call
 Savings: (<before> − <after>) × calls per period
@@ -122,7 +122,7 @@ Top three opportunities: [list]
 #### [HIGH] Premium model for boilerplate generation
 Location: [file or workflow name]
 Issue: `claude-opus-5.5` used for all code generation including templates and stubs.
-Recommendation: Use `claude-haiku-4.5` for boilerplate; reserve opus for complex tasks.
+Recommendation: Use `claude-haiku-5.5` for boilerplate; reserve opus for complex tasks.
 Estimated savings: ~80% cost reduction on boilerplate tasks.
 
 #### [MEDIUM] Entire codebase passed as context on every PR review

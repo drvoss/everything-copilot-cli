@@ -27,25 +27,36 @@ metadata:
 
 ### 1. Scan Source Code for Secret Patterns
 
+Print locations only, never the matched text. Whatever a scan prints is copied into the session
+transcript and the CI log, so a real key would leak a second time. Run this from the repository root:
+
 ```powershell
-# AWS Access Keys
-grep -rn "AKIA[0-9A-Z]{16}" . --include="*.ts" --include="*.js" --include="*.py" --include="*.json"
+$patterns = [ordered]@{
+  'AWS access key'    = 'AKIA[0-9A-Z]{16}'
+  'GitHub token'      = 'gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{82}'
+  'Private key'       = 'BEGIN [A-Z ]*PRIVATE KEY'
+  'Connection string' = '(mongodb(\+srv)?|postgres(ql)?|mysql)://[^/:@ ]*:[^@ ]+@'
+  'Assigned secret'   = '(api[_-]?key|secret|signing[_-]?key|password|token)[^[:alnum:]]{1,5}[[:alnum:]_/+=-]{12,}'
+}
 
-# GitHub tokens
-grep -rn "ghp_[a-zA-Z0-9]{36}\|github_pat_[a-zA-Z0-9_]{82}" .
-
-# Generic API keys and secrets
-grep -rni "api[_-]?key\s*[:=]\s*['\"][a-zA-Z0-9]" src/ --include="*.ts" --include="*.js"
-
-# Private keys
-grep -rn "BEGIN.*PRIVATE KEY" .
-
-# Connection strings with credentials
-grep -rni "mongodb\+srv://\|postgres://\|mysql://" . | grep -v "localhost\|example\|template"
-
-# JWT secrets and signing keys
-grep -rni "jwt[_]?secret\|signing[_]?key" src/ --include="*.ts" | grep -v "process\.env\|config\."
+foreach ($scope in '--untracked', '--cached') {
+  $where = if ($scope -eq '--cached') { 'staged' } else { 'worktree' }
+  foreach ($name in $patterns.Keys) {
+    # Key formats are case-sensitive; variable names and URLs are not
+    $flags = if ($name -in 'Connection string', 'Assigned secret') { '-naiE' } else { '-naE' }
+    $hits = git --no-pager grep --no-color $flags $scope -e $patterns[$name]
+    if ($LASTEXITCODE -gt 1) { throw "scan NOT run: $name ($scope)" }
+    $hits | ForEach-Object { "[$where] $name  $(($_ -split ':', 3)[0, 1] -join ':')" }
+  }
+}
 ```
+
+`--untracked` reads the working tree, including new files that are not ignored; `--cached` reads the
+index, which is what the next commit ships even if the file was cleaned up afterwards. For a `[staged]`
+line that looks clean on disk, read the staged version with `git show :PATH`. Exit code 1 means
+no match. Anything higher means the scan did not run, and that is never a clean result. Open each
+location to judge it, and expect false positives from the last pattern. Ignored files such as a local
+`.env` are not scanned.
 
 ### 2. Check for Secret Files
 
@@ -62,11 +73,12 @@ Get-Content .gitignore 2>$null | Select-String "\.env|\.pem|\.key|secret"
 Secrets removed from code may still exist in git history:
 
 ```powershell
-# Search recent commits for secret patterns
-git --no-pager log --all -p --since="6 months ago" -S "AKIA" --oneline | Select-Object -First 20
+# Commits that added or removed a match: names only, no patch text
+git --no-pager log --all --oneline --name-only -G "AKIA[0-9A-Z]{16}"
+git --no-pager log --all --oneline --name-only -i -G "api[_-]?key"
 
-# Search for common secret keywords in diffs
-git --no-pager log --all -p -S "api_key" --oneline | Select-Object -First 20
+# A dedicated scanner covers many more formats; --redact keeps the values out of the output
+gitleaks git --redact .
 ```
 
 ### 4. Remediate Found Secrets
@@ -137,7 +149,9 @@ echo "*.key" >> .gitignore
 # --text: without it, files git treats as binary (a NUL byte, a -diff attribute) show only
 # "Binary files differ" and a token inside them passes unchecked. UTF-16 text still will not
 # match these ASCII patterns, so keep a dedicated scanner (gitleaks, trufflehog) in CI too.
-if git diff --cached --text | grep -qaiE "AKIA[0-9A-Z]{16}|ghp_[a-zA-Z0-9]{36}|BEGIN.*PRIVATE KEY"; then
+# Only added lines (+) are checked, so a commit that removes a leaked key is not blocked.
+if git diff --cached --no-color --no-ext-diff --text | grep -a '^+' | grep -qaE \
+  'AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{82}|BEGIN [A-Z ]*PRIVATE KEY'; then
   echo "ERROR: Potential secret detected in staged changes. Aborting commit."
   exit 1
 fi
@@ -145,27 +159,22 @@ fi
 
 ## Examples
 
-### Comprehensive Scan Script
+### Prove the Scan Works
+
+A pattern that never matches looks exactly like a clean repository. Before trusting a clean result, plant
+a fake key and confirm it is reported:
 
 ```powershell
-# Run all pattern checks and summarize
-$patterns = @(
-    "AKIA[0-9A-Z]{16}",
-    "ghp_[a-zA-Z0-9]{36}",
-    "BEGIN.*PRIVATE KEY",
-    "password\s*=\s*['\"][^'\"]+['\"]"
-)
-foreach ($p in $patterns) {
-    $matches = grep -rn $p src/ --include="*.ts" --include="*.js" 2>$null
-    if ($matches) { Write-Host "FOUND: $p"; $matches }
-}
+"k=AKIA$('A' * 16)" | Set-Content scan-probe.txt
+# run the step 1 scan: it must list "[worktree] AWS access key  scan-probe.txt:1"
+Remove-Item scan-probe.txt
 ```
 
 ### Migrating Secrets to Environment Variables
 
 ```powershell
 # 1. Find all hardcoded values
-grep -rn "const.*secret\|const.*key\|const.*password" src/ --include="*.ts" | grep -v "process.env"
+#    Use the step 1 scan; it reports locations without printing the values
 
 # 2. For each finding, edit the file to use process.env
 # 3. Add the variable to .env.example

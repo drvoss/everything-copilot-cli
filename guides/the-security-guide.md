@@ -93,12 +93,22 @@ element.innerHTML = DOMPurify.sanitize(userInput);
 ### CSRF Prevention
 
 ```typescript
-// Always use CSRF tokens for state-changing operations
-app.use(csrf({ cookie: true }));
-
-// Include token in forms
-// <input type="hidden" name="_csrf" value="{{csrfToken}}">
+// Reject state-changing requests that did not come from your own origin
+// Mount it on cookie-authenticated routes, not on webhooks or token-authenticated APIs
+app.use('/app', (req, res, next) => {
+  if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) { next(); return; }
+  const site = req.get('Sec-Fetch-Site');
+  const allowed = site
+    ? site === 'same-origin' || site === 'none'
+    : req.get('Origin') === 'https://app.example.com';
+  if (!allowed) { res.status(403).end(); return; }
+  next();
+});
 ```
+
+The `csurf` package is archived. See the
+[input-validation skill](../skills/security/input-validation/SKILL.md) for when a session-bound token is
+needed instead.
 
 ### Command Injection Prevention
 

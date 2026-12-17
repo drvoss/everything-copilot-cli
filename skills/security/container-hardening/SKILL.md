@@ -103,6 +103,10 @@ docker run --rm --read-only --tmpfs /tmp --cap-drop ALL \
   --security-opt no-new-privileges -p 127.0.0.1:8080:8080 app:candidate
 ```
 
+Publishing to `127.0.0.1` keeps the port on this host only from Docker Engine 28.0.0 on; with older
+releases, machines on the same network segment can still reach it. Check with
+`docker version --format '{{.Server.Version}}'`.
+
 Add back only the capabilities and writable paths the service proves it needs, and mirror the same
 settings in the orchestrator manifest (`runAsNonRoot`, `readOnlyRootFilesystem`,
 `allowPrivilegeEscalation: false`, dropped capabilities).

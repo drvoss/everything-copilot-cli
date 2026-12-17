@@ -49,7 +49,9 @@ They **cannot**:
 - trigger `workflow_dispatch` manually
 - modify repository secrets directly
 
-If exploitation requires write access, do not report it as an in-scope finding.
+If exploitation requires write access, do not report it as an in-scope finding. One exception is release
+publishing (trusted publishing and release secrets): there the question is whether someone who can only push
+a branch can publish. Report it separately, labeled as requiring write access.
 
 ## Workflow
 
@@ -121,7 +123,8 @@ Review `issue_comment` workflows that parse slash commands or bot commands.
 
 Check:
 
-- whether `author_association` is validated
+- whether the commenter's repository permission is checked (`author_association` alone does not prove write
+  access)
 - whether any GitHub user can trigger the command
 - whether the command body or arguments land in a `run:` block unsafely
 
@@ -164,6 +167,21 @@ permissions:
 
 Flag workflows that hand out repository write or cloud credentials broadly when the job
 only needs read access or short-lived federated credentials.
+
+**Trusted publishing is not tied to a branch by default.** npm and PyPI trusted publishers match the
+repository, the workflow filename, and an optional environment name. Without that environment, anyone
+who can push a branch can edit the publish workflow there, trigger it, and publish with a valid OIDC
+token — branch protection on `main` does not stop it. Check that:
+
+- the publish job names a GitHub environment, and the registry's trusted publisher entry requires the
+  same environment name
+- that environment limits deployment branches and tags to the release ref, and the tag pattern, if one
+  is used, is itself protected by a ruleset; required reviewers add a human approval
+- release secrets live in that environment too: a repository-level secret is readable by a workflow pushed
+  to any branch
+
+When you read the live settings with `gh api`, record a `403` as "not verified", never as safe. A `404`
+from classic branch protection does not mean the branch is unprotected, because a ruleset may apply.
 
 #### 3-G. Diff-Driven Filename Injection
 
@@ -285,7 +303,8 @@ Use this structure:
 ## Verification
 
 - [ ] The workflow trigger and trust boundary were confirmed from actual YAML
-- [ ] Every finding fits the "external attacker without write access" model
+- [ ] Every finding fits the "external attacker without write access" model, or is a release-publishing finding
+  labeled as requiring write access
 - [ ] HIGH findings include entry point, payload, execution mechanism, impact, and PoC sketch
 - [ ] Safe patterns were filtered out instead of over-reported
 

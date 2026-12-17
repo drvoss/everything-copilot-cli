@@ -114,7 +114,11 @@ review:
 
 - Timeline of detection, mitigation, and recovery, with times
 - What made detection or mitigation slow
-- Contributing causes (usually several), not a single culprit
+- Contributing causes (usually several), not a single culprit. Call a cause confirmed only when it
+  was reproduced or a single change isolated it. Otherwise write "cause not yet confirmed", list the
+  open theories with the evidence for and against each, and file an action to settle them
+- What was done to recover, kept apart from the cause: recovery that follows a rollback or a failover
+  does not prove the rollback fixed the cause
 - Actions, each with an owner and a due date, filed as issues
 
 ## Common Rationalizations
@@ -132,6 +136,7 @@ review:
 - Several people are making production changes without writing them down
 - The status update promises a cause or an ETA the team does not have
 - The review produces "be more careful" instead of owned, dated actions
+- A theory is written up as the root cause because the timing fits
 
 ## Verification
 

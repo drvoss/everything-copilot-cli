@@ -99,7 +99,7 @@ references established vulnerability taxonomies (OWASP Top 10, CWE).
 
 ### Cross-Site Concerns
 
-- [ ] CSRF tokens are present on state-changing requests
+- [ ] Cookie-authenticated state-changing requests reject other origins (`Sec-Fetch-Site`/`Origin` check or a session-bound CSRF token)
 - [ ] Cookies have `HttpOnly`, `Secure`, and `SameSite` attributes
 - [ ] Content-Type headers are set correctly
 - [ ] User uploads are validated and sandboxed

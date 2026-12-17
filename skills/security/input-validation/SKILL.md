@@ -103,16 +103,32 @@ grep -rn "csrf\|csurf\|csrfToken" src/ --include="*.ts"
 grep -rn "app\.post\|app\.put\|app\.delete" src/ --include="*.ts"
 ```
 
-```typescript
-// Add CSRF protection middleware
-import csrf from 'csurf';
-app.use(csrf({ cookie: true }));
+The `csurf` package is archived and no longer maintained; do not add it to new code. For a same-origin
+app that authenticates with cookies, check where the browser says the request came from. Mount the check on
+the cookie-authenticated routes; webhooks and token-authenticated API clients send neither header and
+would be rejected:
 
-// Include token in forms
-app.get('/form', (req, res) => {
-  res.render('form', { csrfToken: req.csrfToken() });
+```typescript
+const APP_ORIGIN = 'https://app.example.com';
+const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+
+app.use('/app', (req, res, next) => {
+  if (SAFE_METHODS.has(req.method)) { next(); return; } // these must never change state
+  const site = req.get('Sec-Fetch-Site');
+  const allowed = site
+    ? site === 'same-origin' || site === 'none'
+    : req.get('Origin') === APP_ORIGIN; // older clients; neither header means reject
+  if (!allowed) { res.status(403).end(); return; }
+  next();
 });
 ```
+
+- Do not reject only `cross-site`: a sibling subdomain arrives as `same-site`. Accept `same-site` only
+  when you trust every subdomain
+- `SameSite=Lax` on the session cookie is a good default, but it is an extra layer and not the defense,
+  for the same reason
+- An endpoint that must accept cross-site requests cannot use this check; protect it with a token bound
+  to the user's session
 
 ### 5. Schema Validation at the Boundary
 
@@ -143,8 +159,10 @@ app.post('/users', (req, res) => {
 // Path traversal prevention
 import path from 'path';
 function safePath(userInput: string): string {
-  const resolved = path.resolve('/allowed/base', userInput);
-  if (!resolved.startsWith('/allowed/base')) {
+  const base = path.resolve('/allowed/base');
+  const resolved = path.resolve(base, userInput);
+  // Compare with the separator: '/allowed/base-evil' also starts with '/allowed/base'
+  if (!resolved.startsWith(base + path.sep)) {
     throw new Error('Path traversal detected');
   }
   return resolved;
@@ -158,6 +176,16 @@ function safeUrl(url: string): boolean {
   } catch { return false; }
 }
 ```
+
+The path check compares names only. If users can create symbolic links under the base directory, resolve
+both the base and the target with `fs.realpath` before comparing. For a file that does not exist yet,
+resolve its parent directory, join the file name back on, and compare that. First reject the target if
+`fs.lstat` finds a symbolic link there: a link to a missing file also looks like a file that does not exist.
+
+For uploads, the file name and MIME type come from the client and prove nothing. Cap the body size before
+buffering, detect the type from the content on the server, decode and re-encode images under a pixel
+limit, store them under a name you generate outside the web root, and serve them with
+`X-Content-Type-Options: nosniff`.
 
 ## Examples
 
@@ -204,7 +232,8 @@ export function validate(schema: ZodSchema) {
 
 - [ ] Server-side validation present for all API endpoint inputs
 - [ ] Parameterized queries or ORM used (no raw string interpolation)
-- [ ] File uploads validated for type, size, and path
+- [ ] File uploads validated on the server for size, type detected from content, and storage path
+- [ ] Cookie-authenticated state changes reject requests from other origins, sibling subdomains included
 - [ ] Validation failures return 400 responses (no detailed internal error exposure)
 - [ ] Input validation tests cover both valid and malicious input cases
 

@@ -89,22 +89,27 @@ Fusion Max is not available in the model picker — check the enabled models (an
 | Model                        | Best For                                    |
 |------------------------------|---------------------------------------------|
 | `claude-sonnet-5.5`          | General-purpose coding (CLI default)        |
+| `gpt-6.2-sol`                | Strong general reasoning (opt-in)           |
+| `gpt-6.2-astra`              | General-purpose alternative (opt-in)        |
 | `gpt-6.1-sol`                | Strong general reasoning and code generation (opt-in) |
+| `gpt-6.1-terra`              | Recommended alternative (opt-in)            |
 | `gpt-6-astra`                | General-purpose alternative (opt-in)        |
 | `gpt-5.3-codex`              | Code-focused tasks                          |
+| `gemini-4-hydrogen`          | Gemini with extra-high reasoning support    |
 
 #### Fast/Cheap Tier (High Volume)
 
 | Model                        | Best For                                    |
 |------------------------------|---------------------------------------------|
 | `gpt-6-luna`                 | Fast implementation and transformation work (opt-in) |
-| `claude-haiku-5.5`           | Fast, lightweight operations                |
-| `claude-haiku-4.5`           | Exploration, simple edits, high-volume      |
-| `gemini-3.8-flash`           | Fast Google Gemini responses                |
+| `claude-haiku-5.5`           | Exploration, simple edits, high-volume      |
 
 Model IDs above follow the Copilot CLI command reference ("Supported models", checked
-2026-10-23); the tiers are this skill's suggested routing, not an official classification. Availability still varies by plan and organization policy, and models retire on a
-published schedule — check `/model` before pinning an ID in an agent file or automation.
+2026-12-16) minus the rows GitHub has since retired; the tiers are this skill's suggested routing,
+not an official classification. Availability still varies by plan and organization policy, and models
+retire on a published schedule — check `/model` before pinning an ID in an agent file or automation.
+Claude Haiku 4.5 and Gemini 3.8 Flash retired on 2026-12-14 (individual subscribers on annual plans
+keep Haiku 4.5).
 
 ### 1. Switch Your Main Model
 
@@ -130,7 +135,7 @@ Assign different models to different sub-agents:
 
 ```text
 # Cheap model for exploration
-task(agent_type: "explore", model: "claude-haiku-4.5",
+task(agent_type: "explore", model: "claude-haiku-5.5",
      prompt: "Find all files that import the UserService class")
 
 # Premium model for security review
@@ -145,7 +150,7 @@ task(agent_type: "general-purpose", model: "gpt-6-luna",
 ### 3. Cost-Optimized Workflow
 
 ```text
-Phase 1 - Exploration (cheap):     claude-haiku-4.5
+Phase 1 - Exploration (cheap):     claude-haiku-5.5
 Phase 2 - Planning (standard):     claude-sonnet-5.5
 Phase 3 - Implementation (code):   gpt-5.3-codex
 Phase 4 - Review (premium):        claude-opus-5.5
@@ -162,7 +167,7 @@ specialized roles:
 | Builder | `gpt-5.3-codex` | Strong code transformation and implementation speed |
 | Planner / synthesizer | `gpt-6.1-sol` or `claude-sonnet-5.5` | Balanced reasoning and summarization |
 | Security / architecture reviewer | `claude-opus-5.5` | Stronger high-risk judgment |
-| Scout / file search | `claude-haiku-4.5` | Fast, cheap exploration |
+| Scout / file search | `claude-haiku-5.5` | Fast, cheap exploration |
 
 This works especially well with [`task-intake-router`](../task-intake-router/SKILL.md)
 and [`team-planner`](../team-planner/SKILL.md), where the route and agent roster are
@@ -179,7 +184,7 @@ model so the intent is visible and reviewable.
 
 ```text
 # ✅ Explicit — model intent is visible and reviewable
-task(agent_type: "general-purpose", model: "claude-haiku-4.5",
+task(agent_type: "general-purpose", model: "claude-haiku-5.5",
      prompt: "Scan for unused imports in src/utils/")
 
 # ❌ Implicit — which model runs this? Can change between sessions

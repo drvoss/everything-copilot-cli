@@ -93,9 +93,9 @@ Copilot CLI offers 20+ models spanning three tiers. Choose based on task complex
 |------|--------|----------|------|
 | **Premium** | `claude-opus-5.5` | Architecture decisions, complex refactors, subtle bugs | High |
 | **Standard** | `claude-sonnet-5.5` (CLI default), `gpt-6.1-sol`, `gpt-6-astra`, `gpt-5.3-codex` | General development, code review, multi-file changes | Medium |
-| **Fast/Cheap** | `gpt-6-luna`, `claude-haiku-5.5`, `claude-haiku-4.5`, `gemini-3.8-flash` | Exploration, simple edits, boilerplate, formatting | Low |
+| **Fast/Cheap** | `gpt-6-luna`, `claude-haiku-5.5` | Exploration, simple edits, boilerplate, formatting | Low |
 
-Model IDs follow the Copilot CLI command reference ("Supported models", checked 2026-10-23).
+Model IDs follow the Copilot CLI command reference ("Supported models", checked 2026-12-16).
 Availability varies by plan and organization policy, and models retire on a published schedule —
 check `/model` before relying on a specific ID.
 
@@ -715,8 +715,8 @@ Route tasks to the cheapest model that can handle them:
 
 | Task Type | Recommended Model | Agent Type | Why |
 |-----------|------------------|------------|-----|
-| Find files / search code | `claude-haiku-4.5` | explore | Cheap, fast, sufficient |
-| Run builds / tests | `claude-haiku-4.5` | task | Only need pass/fail |
+| Find files / search code | `claude-haiku-5.5` | explore | Cheap, fast, sufficient |
+| Run builds / tests | `claude-haiku-5.5` | task | Only need pass/fail |
 | Simple edits / boilerplate | `gpt-6-luna` | general-purpose | Fast generation |
 | Complex refactoring | `claude-sonnet-5.5` | general-purpose | Needs reasoning |
 | Architecture decisions | `claude-opus-5.5` | general-purpose | Deep analysis |

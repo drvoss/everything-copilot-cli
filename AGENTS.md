@@ -17,7 +17,7 @@
 | 4 | [security-reviewer](#4-security-reviewer) | Vulnerability detection, hardened defaults | `security-review` | claude-sonnet-5.5 |
 | 5 | [tdd-guide](#5-tdd-guide) | Test-driven development workflow | `general-purpose` | gpt-6-luna |
 | 6 | [build-error-resolver](#6-build-error-resolver) | Fix build/compilation errors | `task` | gpt-6-luna |
-| 7 | [doc-updater](#7-doc-updater) | Documentation sync | `general-purpose` | claude-haiku-4.5 |
+| 7 | [doc-updater](#7-doc-updater) | Documentation sync | `general-purpose` | claude-haiku-5.5 |
 | 8 | [refactor-cleaner](#8-refactor-cleaner) | Dead code removal, cleanup | `general-purpose` | gpt-6-luna |
 
 ---
@@ -362,7 +362,7 @@ CREATE TABLE test_cases (
 
 ### Model Recommendation
 
-**claude-haiku-4.5** — Documentation updates are typically straightforward and benefit from fast execution. Use **claude-sonnet-5.5** for complex technical writing.
+**claude-haiku-5.5** — Documentation updates are typically straightforward and benefit from fast execution. Use **claude-sonnet-5.5** for complex technical writing.
 
 ### Escalation
 

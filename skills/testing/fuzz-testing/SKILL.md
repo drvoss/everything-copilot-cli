@@ -97,6 +97,11 @@ A round-trip check (decode, encode, decode again) finds logic bugs that do not c
    data), and confirm the scrubbed input still reproduces the failure
 4. Fix the cause, then rerun the fuzzer from the existing corpus to confirm the crash is gone
 
+The same care applies outside the repository: crash files, corpora, and fuzzer logs uploaded as CI
+artifacts can contain the same user data, and anyone who can read the run can usually download them.
+Upload only synthetic or scrubbed inputs, and reproduce from an unscrubbed original in a
+restricted place.
+
 ## Common Rationalizations
 
 | Rationalization | Reality |

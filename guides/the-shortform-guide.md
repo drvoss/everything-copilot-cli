@@ -230,9 +230,9 @@ The `session_store` database provides read-only access to history from previous 
 | Code generation | `gpt-5.3-codex` | Optimized for code |
 | Balanced work | `claude-sonnet-5.5` | Good reasoning + speed |
 | Deep analysis | `claude-opus-5.5` | Best reasoning |
-| Bulk operations | `claude-haiku-4.5` | Cheapest per token |
+| Bulk operations | `claude-haiku-5.5` | Cheapest per token |
 | Complex architecture | `claude-opus-5.5` | Premium reasoning |
-| Fast Gemini responses | `gemini-3.8-flash` | Fast, Google model family |
+| Gemini responses | `gemini-4-hydrogen` | Google model family, extra-high reasoning support |
 
 Switch models mid-session:
 

@@ -42,51 +42,56 @@ Decide exactly what should be covered by the integrity check:
 - related config such as `.mcp.json`, `package.json`, `requirements.txt`
 - any local action or helper scripts that ship with the package
 
-Exclude generated artifacts and cache directories so the manifest stays deterministic.
+Work on the assembled package — exactly the files that will be installed. Remove caches and
+repository metadata while packaging instead of skipping them while hashing: a folder the manifest
+skips, such as a bundled `node_modules`, is a place where a change goes unseen.
 
 ### 2. Generate a deterministic manifest
 
-Create an `INTEGRITY.json` file with SHA-256 hashes for every tracked source file.
+Hash every file in the package except the generated `INTEGRITY.json` at its root (PowerShell 7):
 
 ```powershell
-$root = "path\\to\\plugin"
-$excludeDirs = @(".git", "node_modules", "__pycache__", ".venv", ".pytest_cache")
-$excludeFiles = @("INTEGRITY.json", ".DS_Store", "Thumbs.db")
+function Get-PackageHashes([string]$Root) {
+  $base = (Resolve-Path -LiteralPath $Root).Path.TrimEnd('\', '/')
+  $items = @(Get-ChildItem -LiteralPath $base -Recurse -Force -ErrorAction Stop)
+  $links = @($items | Where-Object { $_.LinkType -in 'SymbolicLink', 'Junction' })
+  if ($links.Count) { throw "Links are not allowed in the package: $($links.FullName -join ', ')" }
 
-$files = Get-ChildItem -Path $root -Recurse -File |
-  Where-Object {
-    $relative = $_.FullName.Substring((Resolve-Path $root).Path.Length + 1)
-    -not ($excludeFiles -contains $_.Name) -and
-    -not ($excludeDirs | Where-Object { ($relative -split '[\\/]') -contains $_ })
-  } |
-  Sort-Object FullName
-
-$manifestFiles = @{}
-foreach ($file in $files) {
-  $relative = $file.FullName.Substring((Resolve-Path $root).Path.Length + 1).Replace('\', '/')
-  $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $file.FullName).Hash.ToLower()
-  $manifestFiles[$relative] = $hash
+  $hashes = [System.Collections.Generic.SortedDictionary[string, string]]::new([StringComparer]::Ordinal)
+  foreach ($file in $items | Where-Object { -not $_.PSIsContainer }) {
+    $relative = $file.FullName.Substring($base.Length + 1).Replace('\', '/')
+    if ($relative -ceq 'INTEGRITY.json') { continue }
+    $hashes[$relative] = (Get-FileHash -Algorithm SHA256 -LiteralPath $file.FullName -ErrorAction Stop).Hash.ToLower()
+  }
+  return $hashes
 }
 
-$chain = [System.Security.Cryptography.SHA256]::Create()
-$joined = ($manifestFiles.Keys | Sort-Object | ForEach-Object { $manifestFiles[$_] }) -join ""
-$manifestHash = [Convert]::ToHexString($chain.ComputeHash([System.Text.Encoding]::UTF8.GetBytes($joined))).ToLower()
+$root = 'path\to\plugin'
+$files = Get-PackageHashes $root
+$lines = ($files.GetEnumerator() | ForEach-Object { "$($_.Value)  $($_.Key)`n" }) -join ''
+$digest = [System.Security.Cryptography.SHA256]::HashData([System.Text.Encoding]::UTF8.GetBytes($lines))
 
-$manifest = [ordered]@{
-  plugin_name = Split-Path $root -Leaf
-  generated_at = (Get-Date).ToUniversalTime().ToString("o")
-  algorithm = "sha256"
-  file_count = $manifestFiles.Count
-  files = $manifestFiles
-  manifest_hash = $manifestHash
-}
-
-$manifest | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $root "INTEGRITY.json")
+[ordered]@{
+  plugin_name   = Split-Path $root -Leaf
+  generated_at  = (Get-Date).ToUniversalTime().ToString('o')
+  algorithm     = 'sha256'
+  file_count    = $files.Count
+  files         = $files
+  manifest_hash = [Convert]::ToHexString($digest).ToLower()
+} | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $root 'INTEGRITY.json')
 ```
+
+`-Force` matters: without it, hidden files — on Linux and macOS that includes `.mcp.json` — are left
+out. `manifest_hash` covers the paths as well as the contents, so a renamed file changes it.
+
+Keep a copy of the reviewed `INTEGRITY.json` outside the package. Anyone who can change the package
+can regenerate the copy inside it.
 
 ### 3. Verify integrity before trusting the package
 
-Re-hash current files and compare them against `INTEGRITY.json`.
+Unpack the candidate into a new, empty directory, re-hash it, and compare it with the reviewed copy in
+both directions. Run the check from your own shell or script, not from a file inside the candidate, and
+define `Get-PackageHashes` from step 2 in that shell first.
 
 Classify mismatches into:
 
@@ -95,22 +100,20 @@ Classify mismatches into:
 - `UNTRACKED` — new file exists but is not part of the manifest
 
 ```powershell
-$root = "path\\to\\plugin"
-$manifest = Get-Content -Raw (Join-Path $root "INTEGRITY.json") | ConvertFrom-Json -AsHashtable
-$errors = @()
+$reviewed = (Get-Content -Raw -LiteralPath 'path\to\reviewed\INTEGRITY.json' | ConvertFrom-Json -AsHashtable).files
+if (-not $reviewed.Count) { throw 'The reviewed manifest lists no files' }
+$actual = Get-PackageHashes 'path\to\candidate'
 
-foreach ($entry in $manifest.files.GetEnumerator()) {
-  $path = Join-Path $root $entry.Key
-  if (-not (Test-Path -LiteralPath $path)) {
-    $errors += "MISSING: $($entry.Key)"
-    continue
+$problems = @(
+  foreach ($name in $reviewed.Keys) {
+    if (-not $actual.ContainsKey($name)) { "MISSING: $name" }
+    elseif ($actual[$name] -ne $reviewed[$name]) { "MODIFIED: $name" }
   }
-
-  $actual = (Get-FileHash -Algorithm SHA256 -LiteralPath $path).Hash.ToLower()
-  if ($actual -ne $entry.Value) {
-    $errors += "MODIFIED: $($entry.Key)"
+  foreach ($name in $actual.Keys) {
+    if (-not $reviewed.ContainsKey($name)) { "UNTRACKED: $name" }
   }
-}
+)
+if ($problems.Count) { throw ($problems -join "`n") }
 ```
 
 Do not treat a package as promotion-ready until the manifest matches and untracked files
@@ -316,8 +319,9 @@ Consumers verify the signature before trusting the package.
 Minimum requirements:
 
 - The signing key is associated with the publisher's verified identity (e.g., GitHub identity, GPG key)
-- The signature covers the manifest hash (not individual files)
-- The signature and public key fingerprint are shipped alongside `INTEGRITY.json`
+- The signature covers `INTEGRITY.json`, which holds the file table and `manifest_hash`
+- The signature and public key fingerprint are shipped next to the package, not inside the hashed folder;
+  step 3 reports any file there that the manifest does not list as `UNTRACKED`
 
 For MCP registry-backed packages, pair publisher identity binding with registry validation:
 
@@ -335,15 +339,15 @@ For MCP registry-backed packages, pair publisher identity binding with registry 
 
 ```text
 INTEGRITY.json
-INTEGRITY.sig         # detached signature over the manifest hash
+INTEGRITY.sig         # detached signature over INTEGRITY.json
 INTEGRITY.pubkey.asc  # publisher's public key fingerprint (for offline verification)
 ```
 
 Verification checklist (cryptographic):
 
-- [ ] Signature file is present alongside `INTEGRITY.json`
+- [ ] Signature file was delivered with the package, outside the hashed folder
 - [ ] Signature was produced by the expected publisher key
-- [ ] The signed data matches `manifest_hash` in `INTEGRITY.json`
+- [ ] The signature verifies over `INTEGRITY.json` itself, and the package matches its file table
 - [ ] The public key fingerprint is pinned in your trust store, not fetched dynamically
 
 Verification example using `gpg` (detached signature):
@@ -410,7 +414,8 @@ Official sources can be compromised; the signature proves the publisher's key wa
 
 ## Verification
 
-- [ ] The manifest excludes caches, vendored dependencies, and generated files
+- [ ] The manifest covers every shipped file, bundled dependencies and hidden files included
+- [ ] The candidate was compared with a reviewed manifest kept outside the package
 - [ ] All manifest entries hash cleanly with SHA-256
 - [ ] Modified, missing, and untracked files are classified explicitly
 - [ ] Dependency manifests were checked for floating versions

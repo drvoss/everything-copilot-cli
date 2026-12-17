@@ -103,6 +103,7 @@ A grilling session is done when:
 - major branches have a chosen path
 - blockers are explicit
 - dependencies are visible
+- every fact the repo, docs, or tools could settle has been looked up, not assumed
 - the next implementation step is unambiguous
 
 ## Output Template

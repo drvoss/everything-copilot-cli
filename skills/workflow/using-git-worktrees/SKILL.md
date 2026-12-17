@@ -121,37 +121,32 @@ If the task also uses fleet or background agents, pass the exact worktree path i
 
 ### 5. Merge and clean up
 
-After the branch is merged or no longer needed:
+After the branch is merged or no longer needed, go back to the main checkout (a worktree cannot be removed
+reliably from inside itself) and look at what was never committed before removing anything. `git worktree remove` refuses on modified or untracked files, but it deletes ignored files such
+as a local `.env` without a word, and those files exist nowhere else:
 
 ```powershell
-# Sibling layout
-git worktree remove ..\repo-feature-api
-
-# Project-internal layout
-git worktree remove .worktrees\feature-api
-
-git worktree prune
+$worktree = '..\repo-feature-api'     # or .worktrees\feature-api for the project-internal layout
+git -C $worktree status --porcelain -uall --ignored=matching
 ```
 
-If uncommitted changes remain and removal is intentional:
+If the list holds anything other than build output or dependency folders, show it to the owner and ask
+whether to commit, move, delete, or keep those files. Then check that the path really is a registered
+worktree, and remove it. Never pass an unchecked or hand-typed path into a forced removal:
 
 ```powershell
-git worktree remove --force .worktrees\feature-api
-git worktree prune
-```
-
-Before any forced cleanup, verify that the target path is a real worktree path from
-`git worktree list`. Do not pass an unchecked or hand-typed path straight into force removal.
-
-```powershell
-$target = Resolve-Path ..\repo-feature-api
+# git prints forward slashes and no trailing slash
+$target = (Resolve-Path -LiteralPath $worktree).Path.Replace('\', '/').TrimEnd('/')
 $known = git worktree list --porcelain |
   Select-String '^worktree ' |
   ForEach-Object { $_.ToString().Substring(9) }
 
-if ($target.Path -notin $known) {
+if ($target -notin $known) {
     throw "Refusing cleanup: path is not a registered git worktree"
 }
+
+git worktree remove $worktree    # add --force only after the owner agreed to delete the listed files
+git worktree prune
 ```
 
 ## For Copilot Orchestrators: Direct Agents into the Right Worktree
